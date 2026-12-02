@@ -14,6 +14,7 @@ import { EventRow } from '../components/EventRow'
 import { SienaItemCard } from '../components/SienaItemCard'
 import { SienaBody } from '../components/SienaBody'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
+import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { DAVIS_SOURCE_URL } from '../davis/wire'
 import { RouteLink } from '../components/DeskHeader'
@@ -45,6 +46,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
   const pages = useLive(livePages, [], []),
     localEvents = useLive(liveEvents, [], []),
     family = useFamilyAgenda(),
+    hidden = useHiddenCalendars(),
     apple = useAppleCalendar(`${today.slice(0, 7)}-01`, shiftDate(`${today.slice(0, 7)}-28`, 20)),
     work = useWorkCalendar(`${today.slice(0, 7)}-01`, shiftDate(`${today.slice(0, 7)}-28`, 20)),
     items = useSienaItems(),
@@ -57,7 +59,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
       family,
       `${month}-01`,
       shiftDate(`${month}-28`, 20),
-      apple, work,
+      apple, work, hidden,
     ),
     /* Calendar sources stay together; only Siena messages and reminders are
        separated by their explicit St. John notebook association. */

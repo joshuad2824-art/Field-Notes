@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eventOnDay } from '../lib/event-range'
 import { shiftDate } from '../lib/event-recurrence'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
+import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { livePages } from '../lib/db'
 import { isoDay, readableDay } from '../lib/format'
@@ -49,10 +50,11 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     items = useLive(allSienaItems, [], []),
     weather = useWeather(),
     family = useFamilyAgenda(),
+    hidden = useHiddenCalendars(),
     apple = useAppleCalendar(start, shiftDate(start, count - 1)),
     work = useWorkCalendar(start, shiftDate(start, count - 1))
   const days = Array.from({ length: count }, (_, i) => shiftDate(start, i)),
-    events = mergeCalendarEvents(localEvents, family, start, days[days.length - 1], apple, work)
+    events = mergeCalendarEvents(localEvents, family, start, days[days.length - 1], apple, work, hidden)
   const forecast = new Map((weather?.daily ?? []).map((d) => [d.date, d]))
   const reminders = (date: string) =>
     items.filter(

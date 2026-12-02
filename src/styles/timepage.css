@@ -1309,3 +1309,77 @@
     margin-right: auto;
   }
 }
+
+/* ── December 2: which calendars are shown (Settings → Calendar) ────────── */
+.calendar-shown {
+  margin-bottom: 28px;
+}
+.calendar-shown-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 2px 20px;
+}
+.calendar-shown-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(246, 243, 236, 0.1);
+  background: none;
+  color: #f6f3ec;
+  text-align: left;
+  cursor: pointer;
+}
+.calendar-shown-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--dot);
+}
+.calendar-shown-row[aria-checked='true'] .calendar-shown-dot {
+  background: var(--dot);
+}
+.calendar-shown-name {
+  flex: 1;
+  font: 500 13px var(--tp-head, var(--font-ui));
+  font-stretch: 115%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.calendar-shown-row[aria-checked='false'] .calendar-shown-name {
+  color: #9cb1b2;
+}
+.calendar-shown-switch {
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(246, 243, 236, 0.16);
+  transition: background-color var(--duration-instant, 90ms);
+}
+.calendar-shown-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f6f3ec;
+  box-shadow: 0 1px 2px rgba(0, 16, 17, 0.45);
+  transition: transform var(--duration-instant, 90ms);
+}
+.calendar-shown-row[aria-checked='true'] .calendar-shown-switch {
+  background: var(--dot);
+}
+.calendar-shown-row[aria-checked='true'] .calendar-shown-switch::after {
+  transform: translateX(14px);
+}
+.calendar-shown-row:focus-visible {
+  outline: 2px solid var(--th-soft, #f6f3ec);
+  outline-offset: 2px;
+}

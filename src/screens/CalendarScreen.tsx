@@ -2,6 +2,7 @@ import { useWorkCalendar } from '../work-calendar/calendar'
 import { TitleChevron } from '../components/NotebookSwitcher'
 import { openEventCard } from '../lib/event-card'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
+import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { eventOnDay } from '../lib/event-range'
 import { CalendarDots, HeatMonth } from '../components/HeatMonth'
@@ -19,6 +20,7 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
   const pages = useLive(() => pagesInMonth(shown), [shown], []),
     localEvents = useLive(() => eventsInMonth(shown), [shown], []),
     family = useFamilyAgenda(),
+    hidden = useHiddenCalendars(),
     apple = useAppleCalendar(`${shown}-01`, monthOf(shown)[41].iso),
     work = useWorkCalendar(`${shown}-01`, monthOf(shown)[41].iso)
   const events = mergeCalendarEvents(
@@ -26,7 +28,7 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
       family,
       `${shown}-01`,
       monthOf(shown)[41].iso,
-      apple, work,
+      apple, work, hidden,
     ),
     parts = monthParts(shown),
     days = monthOf(shown)

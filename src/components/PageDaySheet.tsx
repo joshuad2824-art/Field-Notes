@@ -6,6 +6,7 @@ import { useLive } from '../lib/useLive'
 import { eventsOnDay } from '../lib/events'
 import { allSienaItems } from '../lib/siena-items'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
+import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { eventOnDay } from '../lib/event-range'
 import { EventRow } from './EventRow'
@@ -19,6 +20,7 @@ export function PageDaySheet({ id }: { id: string }) {
     iso = page ? dayOf(page) : isoDay(),
     local = useLive(() => eventsOnDay(iso), [iso], []),
     family = useFamilyAgenda(),
+    hidden = useHiddenCalendars(),
     apple = useAppleCalendar(iso, iso),
     work = useWorkCalendar(iso, iso),
     items = useLive(allSienaItems, [], []),
@@ -32,7 +34,7 @@ export function PageDaySheet({ id }: { id: string }) {
       </p>
       <h2>Schedule</h2>
       <section>
-        {mergeCalendarEvents(local, family, iso, iso, apple, work)
+        {mergeCalendarEvents(local, family, iso, iso, apple, work, hidden)
           .filter((e) => eventOnDay(e, iso))
           .map((e) => (
             <EventRow key={e.id} event={e} />

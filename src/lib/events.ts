@@ -22,8 +22,8 @@ export async function eventsInMonth(month: string): Promise<FieldEvent[]> {
   return expandEvents(await liveEvents(), `${month}-01`, `${month}-${new Date(Number(month.slice(0,4)), Number(month.slice(5)), 0).getDate()}`)
 }
 
-export async function daysWithEvents(month = monthNow()): Promise<Set<string>> {
-  return new Set((await liveEvents()).flatMap((event) => eventDaysInMonth(event, month)))
+export async function daysWithEvents(month = monthNow(), keep: (event: FieldEvent) => boolean = () => true): Promise<Set<string>> {
+  return new Set((await liveEvents()).filter(keep).flatMap((event) => eventDaysInMonth(event, month)))
 }
 
 export async function getEvent(id: string): Promise<FieldEvent | undefined> {
