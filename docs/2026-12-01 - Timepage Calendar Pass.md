@@ -303,5 +303,29 @@ Settings, Trash, Theology, the St. John desk and the Archive.
   as a notebook's spine is; and the titles of writing (a Siena note's
   heading, a Theology book's name) in Playfair, as a page's title is.
 
+---
+
+## Ninth pass (December 2, morning) — one app colour, and a shorter Today
+
+From Joshua's phone recording: he chose Rust from the colour bar on Today and
+only Settings changed. The bar was recolouring the notebook last opened (St.
+John), which Settings follows; Today and the calendar wore the separate
+calendar colour and never moved.
+
+- **One app colour.** `calendarColor` became **App color** in Settings →
+  Colors (the key is unchanged, so nothing he set is lost). Every room that
+  is not a notebook wears it and stands on its darkest depth; a notebook, its
+  pages and the St. John desk wear their covers; the Workshop its wood;
+  "Follow notebook" ('') is the old behaviour everywhere.
+- **The colour bar follows where it is opened.** Outside a notebook it sets
+  the app colour ("Field Notes · Rust"); inside one it sets that notebook's
+  cover, as before.
+- **Today on the iPhone and iPad shows today's events only.** Coming up stays
+  on a desk (1200 and wider), where there is room for it.
+- **Siena's tile on Today holds today's notes only.** Earlier ones are in
+  From Siena, a tap on the tile's label away.
+
+`tests/app-color-today.mjs` checks all four at a phone, an iPad and a desk.
+
 `tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
 base as well; it predates this work.

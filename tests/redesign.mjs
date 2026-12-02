@@ -197,17 +197,17 @@ try {
   await page.getByRole('button', { name: 'Colors', exact: true }).click()
   await page.getByRole('button', { name: 'Cranberry', exact: true }).click()
   await page.keyboard.press('Escape')
-  // December 2026: Today wears the calendar's colour, so the notebook's
-  // cover is checked in a room that follows the notebook (Search).
+  // December 2: every room that isn't a notebook wears the app colour, so
+  // the notebook's cover is checked on the notebook itself.
   await visit('/')
   assert.equal(
     await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--th-wash'),
     ),
     '#1D4842',
-    "Today wears the calendar's colour, not the notebook's",
+    "Today wears the app colour, not the notebook's",
   )
-  await visit('/search')
+  await visit('/p/redesign-page')
   assert.equal(
     await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--th-wash'),

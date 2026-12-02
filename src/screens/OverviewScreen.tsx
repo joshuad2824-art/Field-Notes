@@ -24,6 +24,7 @@ import { weekAhead } from '../lib/agenda'
 import { liveEvents } from '../lib/events'
 import { livePages } from '../lib/db'
 import { isoDay } from '../lib/format'
+import { useMediaQuery } from '../lib/media'
 import { dayOf, monthParts } from '../lib/calendar'
 import { JOURNAL_NOTEBOOK } from '../lib/model'
 import { useAllNotebooks } from '../lib/notebooks'
@@ -32,6 +33,7 @@ import { navigate, to } from '../lib/router'
 import { useLive } from '../lib/useLive'
 export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
   const [today, setToday] = useState(isoDay)
+  const desk = useMediaQuery('(min-width: 1200px)')
   const frame = useFrame()
   /* Once a minute: the date can turn over. */
   useEffect(() => {
@@ -61,8 +63,14 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
        separated by their explicit St. John notebook association. */
     events = allEvents.filter((e) => eventOnDay(e, today)),
     personal = activeSienaItems(items).filter(item => item.notebook !== ST_JOHN_NOTEBOOK),
-    messages = personal.filter(item => item.type !== 'reminder').sort((a,b) => b.created-a.created),
-    upcoming = weekAhead(today, allEvents, []).filter((entry) => entry.events.length)
+    /* Siena's notes on Today are today's (Joshua, December 2): earlier ones
+       wait in From Siena, so the tile doesn't grow with the inbox. */
+    messages = personal
+      .filter(item => item.type !== 'reminder' && isoDay(item.created) === today)
+      .sort((a,b) => b.created-a.created),
+    /* Coming up is for a desk (Joshua, December 2): on the iPhone and the
+       iPad, Today's schedule is today's events and nothing after them. */
+    upcoming = desk ? weekAhead(today, allEvents, []).filter((entry) => entry.events.length) : []
   const written = new Set(pages.filter((p) => p.notebook !== JOURNAL_NOTEBOOK).map(dayOf)),
     marked = new Set([
       ...allEvents.flatMap((e) =>

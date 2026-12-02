@@ -288,8 +288,8 @@ export function SettingsScreen() {
               <ColorsGlyph />
               Choose a cover
             </button>
-            <h3 className="settings-subhead">Calendar color</h3>
-            <div className="calendar-swatches" role="radiogroup" aria-label="Calendar color">
+            <h3 className="settings-subhead">App color</h3>
+            <div className="calendar-swatches" role="radiogroup" aria-label="App color">
               <button
                 role="radio"
                 aria-checked={settings.calendarColor === ''}
