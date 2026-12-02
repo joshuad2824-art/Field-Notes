@@ -221,7 +221,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
               <div className="board-caught-up">
                 <h3>All caught up.</h3>
                 <p>I'll leave anything new here as soon as it comes in.</p>
-                <img className="empty-puffin" src="/redesign/puffin-right.webp" alt="" />
+                <img className="empty-puffin" src="/redesign/rowan-today.webp" alt="" />
               </div>
             )}
             {headlines.length ? (
