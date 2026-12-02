@@ -11,16 +11,18 @@ import { selectCalendarDate, showCalendarMonth, useCalendarView } from '../lib/c
 import { useLive } from '../lib/useLive'
 import { navigate, to } from '../lib/router'
 import { RouteLink } from './DeskHeader'
+import { shownCalendars, sourceOf, useHiddenCalendars } from '../lib/calendar-sources'
 
 export function CalendarPanel({ large = false }: { large?: boolean }) {
   const view = useCalendarView()
   const written = useLive(daysWritten, [], new Set<string>())
-  const localEvents = useLive(() => daysWithEvents(view.month), [view.month], new Set<string>())
+  const hidden = useHiddenCalendars()
+  const localEvents = useLive(() => daysWithEvents(view.month, (e) => !hidden.includes(sourceOf(e))), [view.month, hidden], new Set<string>())
   const family = useFamilyAgenda()
   const monthEnd = `${view.month}-${String(new Date(Number(view.month.slice(0, 4)), Number(view.month.slice(5, 7)), 0).getDate()).padStart(2, '0')}`
   const apple = useAppleCalendar(`${view.month}-01`, monthEnd)
   const work = useWorkCalendar(`${view.month}-01`, monthEnd)
-  const events = new Set([...localEvents, ...familyEvents(family).flatMap(event => eventDaysInMonth(event, view.month)), ...workEvents(work, `${view.month}-01`, monthEnd).flatMap(event => eventDaysInMonth(event, view.month)), ...appleEvents(apple, `${view.month}-01`, monthEnd).flatMap(event => eventDaysInMonth(event, view.month))])
+  const events = new Set([...localEvents, ...shownCalendars(familyEvents(family), hidden).flatMap(event => eventDaysInMonth(event, view.month)), ...shownCalendars(workEvents(work, `${view.month}-01`, monthEnd), hidden).flatMap(event => eventDaysInMonth(event, view.month)), ...shownCalendars(appleEvents(apple, `${view.month}-01`, monthEnd), hidden).flatMap(event => eventDaysInMonth(event, view.month))])
   const date = new Date(`${view.selected}T12:00:00`)
   const { month, year } = monthParts(view.month)
   const step = (by: number) => { const next = stepMonth(view.month, by); showCalendarMonth(next); if (location.pathname.startsWith('/calendar')) navigate(to.calendar(next), { replace: true }) }

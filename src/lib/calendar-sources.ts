@@ -49,11 +49,60 @@ export function setCalendarFilter(next: CalendarFilter) {
   listeners.forEach((fn) => fn())
 }
 export function useCalendarFilter(): CalendarFilter {
-  return useSyncExternalStore(
+  const picked = useSyncExternalStore(
     (fn) => {
       listeners.add(fn)
       return () => listeners.delete(fn)
     },
     () => current,
   )
+  /* A calendar switched off can't shade the month; the pick is kept for when
+     it comes back on. */
+  const off = useHiddenCalendars()
+  return picked !== 'all' && off.includes(picked) ? 'all' : picked
+}
+
+/* Which calendars are shown at all (December 2, Joshua): a calendar switched
+   off here leaves the timeline, the month, the day, the agenda, Today and the
+   widgets together, because every one of them takes its events through
+   mergeCalendarEvents. Unlike the filter above, which only shades the month,
+   this decides what is listed. A preference of the device, beside the filter,
+   and only ever a list of what is hidden: a calendar the app learns to read
+   later arrives switched on. Nothing is fetched differently, so switching one
+   back on is instant. */
+const HIDDEN_KEY = 'field-notes.hidden-calendars'
+function readHidden(): readonly SourceKey[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]')
+    return Array.isArray(parsed) ? SOURCE_ORDER.filter((k) => parsed.includes(k)) : []
+  } catch {
+    return []
+  }
+}
+let hidden: readonly SourceKey[] = readHidden()
+const hiddenListeners = new Set<() => void>()
+export function getHiddenCalendars(): readonly SourceKey[] {
+  return hidden
+}
+export function setCalendarShown(key: SourceKey, shown: boolean) {
+  hidden = SOURCE_ORDER.filter((k) => (k === key ? !shown : hidden.includes(k)))
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hidden))
+  } catch {
+    /* a blocked store is not a reason to stop */
+  }
+  hiddenListeners.forEach((fn) => fn())
+}
+export function useHiddenCalendars(): readonly SourceKey[] {
+  return useSyncExternalStore(
+    (fn) => {
+      hiddenListeners.add(fn)
+      return () => hiddenListeners.delete(fn)
+    },
+    getHiddenCalendars,
+    getHiddenCalendars,
+  )
+}
+export function shownCalendars<E extends CalendarEvent>(events: E[], off: readonly SourceKey[]): E[] {
+  return off.length ? events.filter((e) => !off.includes(sourceOf(e))) : events
 }

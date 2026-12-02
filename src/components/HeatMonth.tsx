@@ -15,6 +15,7 @@ import {
   setCalendarFilter,
   sourceOf,
   useCalendarFilter,
+  useHiddenCalendars,
   type CalendarFilter,
 } from '../lib/calendar-sources'
 
@@ -26,10 +27,11 @@ export function useMonthEvents(month: string) {
   const local = useLive(() => eventsInMonth(month), [month], []),
     pages = useLive(() => pagesInMonth(month), [month], []),
     family = useFamilyAgenda(),
+    hidden = useHiddenCalendars(),
     apple = useAppleCalendar(from, to),
     work = useWorkCalendar(from, to)
   return {
-    events: mergeCalendarEvents(local, family, from, to, apple, work),
+    events: mergeCalendarEvents(local, family, from, to, apple, work, hidden),
     written: new Set(pages.filter((p) => p.notebook !== JOURNAL_NOTEBOOK).map(dayOf)),
   }
 }

@@ -6,6 +6,7 @@ import { useLive } from '../lib/useLive'
 import { monthOf, stepMonth } from '../lib/calendar'
 import { isoDay } from '../lib/format'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
+import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { useWorkCalendar } from '../work-calendar/calendar'
 import { useSyncStatus } from '../sync/status'
@@ -22,6 +23,7 @@ export function useWidgetProjection(enabled = true) {
   const pages = useLive(() => enabled ? livePages() : Promise.resolve(null), [enabled], null)
   const events = useLive(() => enabled ? liveEvents() : Promise.resolve(null), [enabled], null)
   const family = useFamilyAgenda()
+  const hidden = useHiddenCalendars()
   const apple = useAppleCalendar(enabled ? from : undefined, enabled ? to : undefined)
   const work = useWorkCalendar(enabled ? from : undefined, enabled ? to : undefined)
   const sync = useSyncStatus()
@@ -29,7 +31,7 @@ export function useWidgetProjection(enabled = true) {
   const coverage = (source: { status: SourceStatus; snapshot?: { from?: string; to?: string } }): SourceStatus =>
     source.status === 'ready' && (!source.snapshot?.from || !source.snapshot.to || source.snapshot.from > from || source.snapshot.to < to)
       ? 'stale' as const : source.status
-  return calendarProjection(pages, mergeCalendarEvents(events, family, from, to, apple, work), from, to,
+  return calendarProjection(pages, mergeCalendarEvents(events, family, from, to, apple, work, hidden), from, to,
     { davis: coverage(family), apple: coverage(apple), work: coverage(work) }, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
 }
 

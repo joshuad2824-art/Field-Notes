@@ -18,6 +18,7 @@ import { SyncPanel } from '../components/SyncPanel'
 import { SienaConnectPanel } from '../components/SienaConnectPanel'
 import { DavisAgenda } from '../components/DavisAgenda'
 import { AppleCalendar } from '../components/AppleCalendar'
+import { CalendarToggles } from '../components/CalendarToggles'
 import { WeatherPanel } from '../components/WeatherPanel'
 
 /* What an inset actually comes out as. A custom property reports the text it
@@ -316,6 +317,7 @@ export function SettingsScreen() {
             </div>
           </section>
           <section id="settings-calendar" className="settings-card">
+            <CalendarToggles />
             <AppleCalendar />
         <WorkCalendar />
           </section>
