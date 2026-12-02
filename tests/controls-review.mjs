@@ -208,7 +208,7 @@ try {
         /* Repeated by nature: one per row, reminder or tag. */
         const allow = [
           '.list-row', '.row-page', '.search-hit', '.event-row', '.month-event', '.month-cell',
-          '.week-strip', '.cal-day', '.cal-grid', '.agenda-date', '.agenda-more', '.agenda-reminder',
+          '.week-strip', '.cal-day', '.cal-grid', '.heat', '.calendar-dots', '.agenda-date', '.agenda-more', '.agenda-reminder',
           '.siena-item', '.workshop-reference-open', '.workshop-reference-tools', '.work-note',
           '.work-resources', '.board-books', '.month-written-row', '.collection-chip', '.chips',
           '.board-upcoming-row', '.foot-tag', '.plan-image', '.work-filters', '.collection-filters',

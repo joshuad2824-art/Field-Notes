@@ -28,7 +28,8 @@ From Joshua's screen recording of Timepage. Detail: `docs/2026-12-01 - Timepage 
 
 - **The calendar has one colour of its own** (`settings.calendarColor`, Timber teal by default, '' = follow the notebook), applied on calendar/day/event routes in `ApprovedFrame`. Event bars are the only saturated colour there.
 - **Calendar headings are Archivo Wide** (the variable cut, width axis) at 125% and weight 300; labels are its small spaced capitals. `src/styles/timepage.css`, loaded last.
-- **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Week numbers on Sunday dividers, today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today.
+- **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Week numbers on Sunday dividers, today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today. **Tests find a day's row by `data-day`, never by position.**
+- **The month beside the timeline** (`MonthPanel`, `HeatMonth`): a swipe right on the timeline or a tap on the month up its edge slides it in and pushes the timeline over. Days are shaded by how full they are; calendar dots shade by one calendar (`lib/calendar-sources.ts`, the bars' own colours). A second tap on a day takes the timeline there. The phone's calendar screen uses the same heat month.
 
 ## November 11 — share, find in page, undo delete, search
 
