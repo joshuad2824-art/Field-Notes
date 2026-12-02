@@ -159,5 +159,50 @@ its days are lighter, and Field Notes' busy days were where it looked worst.
   it. Field Notes' own events still open their full page. The month grid's
   chips for read-only events raise the card too, instead of jumping to the day.
 
+---
+
+## Fifth pass (December 1, late) — the day, whole
+
+From Joshua's screenshots of Timepage's day page, and his note that the phone
+had no place to open a single day in full. `src/components/DayPage.tsx` is the
+day; `DayScreen` renders it in the sheet it always had.
+
+- **The month panel's ‹ › are gone.** A swipe up or down on the days steps the
+  month (the fourth pass), so the arrows only crowded the name.
+- **Three ways in on a phone:** the date, the empty part of any day's row, and
+  the day's heading under the month (which used to take the timeline there; a
+  second tap on the day still does). On a phone and the iPad mini upright the
+  day is the whole screen, not a sheet with the timeline above it. ← in the
+  pill or Escape closes it. **A swipe left is the next day, right the one
+  before**, and the timeline behind follows.
+- **In Timepage's order:** the day word and "Weekday, Month D · Week N"; **All
+  day** — events with no time of their own and multi-day ones — as tiles two
+  abreast, each with its calendar's pill; **Schedule**, the timed events as a
+  list, or **on the hours** with the clock button (remembered on the device,
+  `field-notes.day-hours`): a ruler from 7 AM (or the first event) to 9 PM (or
+  the last), each event a block as long as it lasts, overlapping ones side by
+  side, a line at now on today; **On this day** — pages whose `dayOf` falls on
+  the same date in earlier years, "a year ago", "3 years ago" — the
+  resurfacing CLAUDE.md has wanted since August, in the one place it is asked
+  for; **Weather** in full; **Remember**; **Written** (only on today, or when
+  something was written). Sections with nothing in them leave out rather than
+  saying so, except the schedule and Remember.
+- **The weather card** asks Open-Meteo for more per day: sunrise, sunset, UV,
+  the strongest wind and where it comes from, and the humidity range (wind in
+  mph when the unit is °F). All optional, so a reading cached before this
+  still renders, and a field the service leaves out is a line the card leaves
+  out. Precipitation, humidity, sunrise, sunset, UV index, wind — with the
+  high and low, the sky, and the town.
+- **The same day on a tablet and a desk** is the column beside the timeline,
+  with the same tiles, hours, On this day and weather. A click on the empty
+  part of a row picks that day there.
+- `openEvent` in `EventRow.tsx` is what a tap on an event does anywhere (card
+  for read-only, page for Field Notes' own), shared by the tiles and the hour
+  blocks.
+
+`tests/day-page.mjs` (BASE on the dev server) checks the missing arrows, the
+two new ways in, the whole-screen page, tiles, schedule, hours side by side, On
+this day, every weather line, both swipes and Escape.
+
 `tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
 base as well; it predates this work.

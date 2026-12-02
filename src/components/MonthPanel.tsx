@@ -23,18 +23,21 @@ interface Props {
   onClose: () => void
   /* Take the timeline to a day, and close. */
   onGo: (iso: string) => void
+  /* Open a day whole — the day's heading under the month. */
+  onOpen?: (iso: string) => void
   /* Kept beside the timeline rather than slid in (Timepage on a desk). */
   docked?: boolean
 }
 
 /* The month beside the timeline — what Timepage shows when the timeline is
    swiped to the right. A tap picks a day and lists it underneath; a second
-   tap on the same day, or a tap on its heading, takes the timeline there.
+   tap on the same day takes the timeline there, and a tap on its heading
+   opens the day whole. A swipe up or down on the days steps the month.
 
    Docked, it is Timepage's desk sidebar instead: the two views, the year, the
    twelve months, the shaded month and the calendar dots. A day is one tap
    there, because the day sheet already shows the day. */
-export function MonthPanel({ open, around, onClose, onGo, docked = false }: Props) {
+export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false }: Props) {
   const [month, setMonth] = useState(around.slice(0, 7)),
     [picked, setPicked] = useState(isoDay())
   const { events, written } = useMonthEvents(month)
@@ -141,17 +144,8 @@ export function MonthPanel({ open, around, onClose, onGo, docked = false }: Prop
       ) : (
         <header className="month-panel-head">
           <p>{month.slice(0, 4)}</p>
-          <div>
-            <h2>{parts.toLocaleDateString([], { month: 'long' })}</h2>
-            <span className="month-panel-steps">
-              <button aria-label="Previous month" title="Previous month" onClick={() => setMonth(stepMonth(month, -1))}>
-                ‹
-              </button>
-              <button aria-label="Next month" title="Next month" onClick={() => setMonth(stepMonth(month, 1))}>
-                ›
-              </button>
-            </span>
-          </div>
+          {/* No arrows: a swipe up or down on the days steps the month. */}
+          <h2>{parts.toLocaleDateString([], { month: 'long' })}</h2>
         </header>
       )}
       <HeatMonth
@@ -165,7 +159,7 @@ export function MonthPanel({ open, around, onClose, onGo, docked = false }: Prop
       {docked ? null : (
         <section className="month-panel-day">
           <h3>
-            <button onClick={() => onGo(picked)} title="Show this day on the timeline">
+            <button onClick={() => (onOpen ?? onGo)(picked)} title="Open this day">
               {Math.abs(new Date(picked + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) <= 86400000
                 ? dayWord(picked, today)
                 : new Date(picked + 'T12:00:00').toLocaleDateString([], {

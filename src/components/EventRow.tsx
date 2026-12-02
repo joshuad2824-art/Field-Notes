@@ -3,6 +3,13 @@ import type { CalendarEvent } from '../davis/calendar'
 import { navigate, to } from '../lib/router'
 import { openEventCard } from '../lib/event-card'
 
+/* What a tap on an event does anywhere: a read-only event raises its card,
+   one of Field Notes' own opens its page. */
+export function openEvent(event: CalendarEvent) {
+  if (event.externalSource) openEventCard(event)
+  else navigate(to.event(event.seriesId ?? event.id, event.occurrenceDate))
+}
+
 /* No line under the title saying where an event came from (October 13,
    third pass): the bar's colour already says it, and the line only made
    every event taller. The source and its read-only state stay in the row's
