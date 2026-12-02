@@ -65,3 +65,9 @@ export function applyTheme(color?: string) {
   for (const [key, value] of Object.entries(themeRamp(color)))
     document.documentElement.style.setProperty(`--th-${key}`, value)
 }
+
+/* The darkest depth of a colour — the gutter beside the timeline and the
+   ground Today's tiles stand on (December 2026). Matches --tp-gutter. */
+export function gutterOf(color?: string) {
+  return mix(themeRamp(color).deep, '#000000', 0.72)
+}

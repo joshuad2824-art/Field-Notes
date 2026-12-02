@@ -204,5 +204,44 @@ day; `DayScreen` renders it in the sheet it always had.
 two new ways in, the whole-screen page, tiles, schedule, hours side by side, On
 this day, every weather line, both swipes and Escape.
 
+---
+
+## Sixth pass (December 2) — Today, the first room of the restyle
+
+Joshua asked for every room to match the calendar, and answered three
+questions: headings and labels go to the wide Archivo (notes keep Spectral,
+Playfair page titles and the pen); the tiles go to one colour, like the
+calendar (event bars, notebook spines and the cream paper keep theirs); and it
+comes room by room, each its own preview. Today is first.
+`src/styles/today.css`, loaded after `timepage.css`.
+
+- **Today wears the calendar's colour** (Settings → Calendar color, Timber
+  teal by default; `ApprovedFrame`), and stands on its darkest depth
+  (`gutterOf` in `lib/theme.ts`, the same mix as `--tp-gutter`), which is
+  also the edge colour on Today now. "Follow notebook" still follows the
+  notebook, as on the calendar.
+- **One hue at a few depths:** the date is the one light tile (`--th-soft`,
+  ink in `--th-deep`), where the tan was; Quick note and Theology are the
+  lightest of the dark (`--th-raised`), where the oxblood and the teal were;
+  the month and the reminders `--th-wash`, where the green and the navy were;
+  the weather and the notebooks `--th-base`; the day is a timeline band with
+  a darker spine. Siena's note stays cream.
+- **Headings and labels in the wide Archivo:** FIELD NOTES, the date, QUICK
+  NOTE, the month and year, the weather's temperature and range, the
+  forecast, the spine, THEOLOGY, and every small label (TODAY, FROM SIENA,
+  REMINDERS, NOTEBOOKS, the weekday letters) as the calendar's small spaced
+  capitals. Event titles, reminders and Siena's words keep their faces.
+- **The month's today is a filled circle**, as on the timeline and the heat
+  month.
+- **The weather line names the town only** ("Tulsa · Partly cloudy"), not
+  the whole address, which wrapped on a desk.
+- The wide face takes about a quarter more room than Oswald, so the narrow
+  places give some back: the month heading scales with the screen, Quick note
+  stacks on a desk, the spine and Theology are smaller there. Checked that
+  every heading sits inside its tile at 320, 390, 600, 744, 820, 1000, 1133,
+  1200, 1440, 1792 and 2560.
+- The room heading is changed on Today only (`.board-screen .room-heading`);
+  the other rooms keep theirs until their turn.
+
 `tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
 base as well; it predates this work.
