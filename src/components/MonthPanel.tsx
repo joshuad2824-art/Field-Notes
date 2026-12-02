@@ -159,6 +159,7 @@ export function MonthPanel({ open, around, onClose, onGo, docked = false }: Prop
         events={events}
         written={written}
         selected={docked ? undefined : picked}
+        onStep={(by) => setMonth(stepMonth(month, by))}
         onPick={(iso) => (docked || iso === picked ? onGo(iso) : setPicked(iso))}
       />
       {docked ? null : (

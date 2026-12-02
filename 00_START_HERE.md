@@ -19,6 +19,10 @@ Third pass: on a big screen, the iPad on its side and the iPad mini upright,
 the month is docked on the left like Timepage's Mac sidebar, and each day's
 events stay together beside the date. Branch `claude/timepage-desk-sidebar`.
 
+Fourth pass: every event on a busy day is listed, read-only events open a card
+when tapped, the month opens on the right day, wider shading steps, and a
+vertical swipe steps the month. Branch `claude/timepage-phone-pass`.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in

@@ -12,6 +12,8 @@ import { JOURNAL_NOTEBOOK } from '../lib/model'
 import { useLive } from '../lib/useLive'
 import { closeTop, useDismiss } from '../lib/dismiss'
 import { applyTheme, coverColor } from '../lib/theme'
+import { EventCard } from './EventCard'
+import { closeEventCard } from '../lib/event-card'
 import { AskSiena } from './AskSiena'
 import { Icon } from './Icon'
 import { NotebookManager } from './NotebookManager'
@@ -110,6 +112,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   }, [themeColor, route.name])
   useEffect(() => {
     setColors(false)
+    closeEventCard()
     setChooser(false)
     setExpanded(false)
     setShelf(null)
@@ -511,6 +514,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
           </aside>
         ) : null}
         <div className="approved-content">{children}</div>
+        <EventCard />
         {home ? (
           <div className="board-sync">
             <SyncMark />

@@ -827,3 +827,216 @@
 .month-panel.is-docked .heat-grid {
   row-gap: 2px;
 }
+
+/* ── December 1, fourth pass: the phone, and the event card ──────────────
+   From Joshua's iPhone beside Timepage's: busy days list every event rather
+   than folding to "5 more · a run of titles", and a tapped event raises its
+   card instead of doing nothing. */
+
+/* The card: a sheet from the foot on a phone, a card in the middle wider. */
+.event-card-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  animation: tp-fade 140ms ease-out;
+}
+.event-card {
+  position: relative;
+  width: 100%;
+  max-height: 86vh;
+  overflow: auto;
+  padding: 30px 24px calc(28px + var(--safe-bottom));
+  border-radius: 28px 28px 0 0;
+  background: color-mix(in srgb, var(--th-wash) 70%, #000);
+  color: var(--tp-ink, #f6f3ec);
+  text-align: center;
+  box-shadow: var(--sh-dialog);
+  animation: tp-rise 180ms ease-out;
+}
+@media (min-width: 700px) {
+  .event-card-scrim {
+    align-items: center;
+  }
+  .event-card {
+    width: min(440px, 92vw);
+    border-radius: 24px;
+    padding-bottom: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event-card-scrim,
+  .event-card {
+    animation: none;
+  }
+}
+@keyframes tp-fade {
+  from {
+    opacity: 0;
+  }
+}
+.event-card-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(246, 243, 236, 0.08);
+  color: inherit;
+  cursor: pointer;
+}
+.event-card-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.event-card-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font: 600 10px var(--tp-head);
+  font-stretch: 118%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.event-card-source i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--event-color);
+}
+.event-card h2 {
+  margin: 0 32px 12px;
+  font: 400 24px/1.25 var(--tp-head);
+  font-stretch: 104%;
+  overflow-wrap: anywhere;
+}
+.event-card-time {
+  margin: 0;
+  font: 600 13px var(--tp-head);
+  font-stretch: 108%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.event-card-day {
+  margin: 4px 0 0;
+  font: 500 11px var(--tp-head);
+  font-stretch: 112%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.event-card-sky {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 22px 0 4px;
+  color: var(--th-soft);
+}
+.event-card-sky svg {
+  width: 40px;
+  height: 40px;
+}
+.event-card-sky span {
+  font: 400 14px var(--tp-head);
+  font-stretch: 104%;
+}
+.event-card-rows {
+  margin: 22px 0 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.event-card-rows > div {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(246, 243, 236, 0.06);
+}
+.event-card-rows dt {
+  font: 600 10px var(--tp-head);
+  font-stretch: 118%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+  margin-bottom: 4px;
+}
+.event-card-rows dd {
+  margin: 0;
+  font: 400 15px/1.45 var(--font-ui);
+}
+.event-card-rows a {
+  color: inherit;
+  text-decoration-color: rgba(246, 243, 236, 0.4);
+  text-underline-offset: 3px;
+}
+.event-card-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.event-card-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 24px 0 0;
+}
+.event-card-countdown span {
+  font: 600 10px var(--tp-head);
+  font-stretch: 118%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.event-card-countdown strong {
+  font: 300 30px/1.1 var(--tp-head);
+  font-stretch: 118%;
+  text-transform: uppercase;
+}
+.redesign-application .event-card-open,
+.event-card-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #f6f3ec;
+  color: #142a2b;
+  font: 600 13px var(--font-ui);
+  text-decoration: none;
+}
+.redesign-application .event-card-open:hover {
+  color: #142a2b;
+  background: #fffaf0;
+}
+.redesign-application .event-row-apple,
+.redesign-application .event-row-davis {
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+/* Every event on a busy day, on the phone too (the fold is gone). */
+@media (max-width: 819px) {
+  .redesign-application .agenda-band {
+    gap: 10px;
+  }
+}
+/* The month's days take a vertical swipe as a step, not a scroll. */
+.heat-grid.steps {
+  touch-action: pan-x;
+}

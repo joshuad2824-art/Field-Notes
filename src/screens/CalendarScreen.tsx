@@ -1,6 +1,6 @@
 import { useWorkCalendar } from '../work-calendar/calendar'
 import { TitleChevron } from '../components/NotebookSwitcher'
-import { DAVIS_SOURCE_URL } from '../davis/wire'
+import { openEventCard } from '../lib/event-card'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
 import { useAppleCalendar } from '../apple/calendar'
 import { eventOnDay } from '../lib/event-range'
@@ -113,11 +113,9 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
                       key={e.id}
                       className={`month-event ${e.calendarTarget === 'Family' ? 'family' : ''}${e.externalSource === 'apple' ? ' apple' : ''}`}
                       onClick={() =>
-                        e.externalSource === 'davis'
-                          ? window.open(DAVIS_SOURCE_URL, '_blank', 'noopener,noreferrer')
-                          : (e.externalSource === 'apple' || e.externalSource === 'work')
-                            ? navigate(to.day(day.iso))
-                            : navigate(to.event(e.seriesId ?? e.id, e.occurrenceDate))
+                        e.externalSource
+                          ? openEventCard(e)
+                          : navigate(to.event(e.seriesId ?? e.id, e.occurrenceDate))
                       }
                     >
                       <strong>{e.title}</strong>
@@ -144,6 +142,7 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
             events={events}
             written={new Set(pages.filter((p) => p.notebook !== JOURNAL_NOTEBOOK).map(dayOf))}
             onPick={choose}
+            onStep={(by) => navigate(to.calendar(stepMonth(shown, by)))}
           />
           <CalendarDots events={events} />
         </div>
