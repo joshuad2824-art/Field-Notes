@@ -1,0 +1,370 @@
+/* ── December 2026: the calendar, after Timepage ─────────────────────────
+   Joshua's favourite calendar, studied frame by frame from his screen
+   recording (December 1). Three moves, all on the calendar side only — the
+   Today board, the notebooks and the pages are untouched:
+
+   1. One colour. The timeline, the month and the day sheet are drawn in a
+      single hue at a few depths (Settings → Calendar color, Timber teal by
+      default). The only saturated colour left is each event's own bar.
+   2. One heading voice. Archivo, the app's interface face, opened out to its
+      widest and set light — the wide, quiet capitals Timepage's headings
+      have — with small, spaced capitals for every label.
+   3. The timeline's rows: the week number on the divider, the month written
+      up the edge, every other day a shade deeper, today a filled circle,
+      each day's weather on its right, past days quieter, and a chevron back
+      to today when you have wandered off.
+
+   Loaded last, so it is read after everything it adjusts. */
+
+:root {
+  --tp-head: 'Archivo Wide', 'Archivo', sans-serif;
+  --tp-ink: #f6f3ec;
+  --tp-quiet: color-mix(in srgb, var(--th-soft) 62%, transparent);
+  --tp-gutter: color-mix(in srgb, var(--th-deep) 28%, #000);
+  --tp-band: var(--th-base);
+  --tp-band-alt: color-mix(in srgb, var(--th-base) 86%, #000);
+  --tp-tile: color-mix(in srgb, var(--th-wash) 78%, #000);
+}
+
+/* ── the timeline ─────────────────────────────────────────────────────── */
+
+.redesign-application .agenda-layout {
+  background: var(--tp-gutter);
+}
+.redesign-application .agenda-days {
+  position: relative;
+  overflow-anchor: none;
+}
+.redesign-application .agenda-month-label {
+  font: 300 13px var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.3em;
+  color: var(--tp-quiet);
+}
+.redesign-application .agenda-month-label span {
+  opacity: 0.55;
+}
+
+.redesign-application .agenda-day {
+  position: relative;
+}
+.redesign-application .agenda-day .agenda-band {
+  background: var(--tp-band);
+}
+.redesign-application .agenda-day:nth-child(even) .agenda-band {
+  background: var(--tp-band-alt);
+}
+/* The divider a new week starts under, and its number in the gutter. */
+.redesign-application .agenda-day.week-start .agenda-band {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--th-soft) 16%, transparent);
+}
+.redesign-application .agenda-week {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  transform: translateY(-50%);
+  font: 400 10px/1 var(--tp-head);
+  font-stretch: 110%;
+  letter-spacing: 0.06em;
+  color: var(--tp-quiet);
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The date: the weekday in small spaced capitals over the number; today's
+   number in a filled circle, as Timepage marks it. */
+.redesign-application .agenda-date button,
+.redesign-application .agenda-date button.today {
+  background: none;
+  color: var(--tp-ink);
+  gap: 6px;
+}
+.redesign-application .agenda-date span {
+  font: 500 10px var(--tp-head);
+  font-stretch: 115%;
+  letter-spacing: 0.14em;
+  color: var(--tp-quiet);
+}
+.redesign-application .agenda-date strong {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font: 400 21px/1 var(--tp-head);
+  font-stretch: 105%;
+  font-variant-numeric: tabular-nums;
+}
+.redesign-application .agenda-date button.today strong {
+  background: var(--tp-ink);
+  color: var(--tp-gutter);
+  font-weight: 600;
+}
+.redesign-application .agenda-date button.today span {
+  color: var(--tp-ink);
+}
+.redesign-application .agenda-day.is-past .agenda-date strong {
+  opacity: 0.55;
+}
+
+/* Events in the band: the bar, the title, and the time beneath it in small
+   capitals. A day that has passed steps back. */
+.redesign-application .agenda-band .event-row-time {
+  font: 500 10px var(--tp-head);
+  font-stretch: 108%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .agenda-reminder small {
+  font: 500 10px var(--tp-head);
+  font-stretch: 108%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.redesign-application .agenda-day.is-past .agenda-band > * {
+  opacity: 0.5;
+}
+
+/* Each day's sky, on the right of its band: the drawing over the high. */
+.redesign-application .agenda-sky {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--th-soft);
+  pointer-events: none;
+}
+.redesign-application .agenda-sky svg {
+  width: 22px;
+  height: 22px;
+}
+.redesign-application .agenda-sky span {
+  font: 400 11px var(--tp-head);
+  font-stretch: 105%;
+  font-variant-numeric: tabular-nums;
+}
+.redesign-application .agenda-day:has(.agenda-sky) .agenda-band {
+  padding-right: 64px;
+}
+.redesign-application .agenda-day.is-past .agenda-sky {
+  opacity: 0.5;
+}
+
+/* Back to today: a quiet round chevron above the pill, pointing the way. */
+.redesign-application .agenda-to-today {
+  position: absolute;
+  bottom: calc(var(--pill-lane) + 6px);
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--th-raised) 70%, #000);
+  color: var(--tp-ink);
+  box-shadow: var(--sh-button);
+  cursor: pointer;
+  z-index: 5;
+  animation: tp-rise 160ms ease-out;
+}
+.redesign-application .agenda-to-today svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.redesign-application .agenda-to-today.down svg {
+  transform: rotate(180deg);
+}
+@keyframes tp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .redesign-application .agenda-to-today {
+    animation: none;
+  }
+}
+/* Beside the day sheet, the chevron centres on the timeline, not the window. */
+@media (min-width: 820px) {
+  .redesign-application .agenda-to-today {
+    left: calc((100% - 400px) / 2 + 17px - 22px);
+  }
+}
+@media (min-width: 1200px) {
+  .redesign-application .agenda-to-today {
+    left: calc((100% - 480px) / 2 + 17px - 22px);
+  }
+}
+
+/* ── the day sheet ────────────────────────────────────────────────────── */
+
+.redesign-application .agenda-sheet {
+  background: var(--th-wash);
+}
+.redesign-application .agenda-sheet h1 {
+  font: 300 40px/1 var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.01em;
+}
+.redesign-application .agenda-sheet header p {
+  font: 500 11px var(--tp-head);
+  font-stretch: 115%;
+  letter-spacing: 0.14em;
+  color: var(--tp-quiet);
+}
+.redesign-application .agenda-sheet h2 {
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  color: var(--tp-quiet);
+}
+.redesign-application .agenda-sheet > section:not(.agenda-written),
+.redesign-application .agenda-sheet > .weather-inset,
+.redesign-application .agenda-sheet .board-weather {
+  background: var(--tp-tile);
+  box-shadow: none;
+}
+
+/* ── the month ────────────────────────────────────────────────────────── */
+
+.redesign-application .month-header h1,
+.redesign-application .month-toggle {
+  font-family: var(--tp-head);
+  font-weight: 300;
+  font-stretch: 125%;
+  letter-spacing: 0.01em;
+}
+.redesign-application .month-header h1 span {
+  font-weight: 300;
+  opacity: 0.45;
+}
+.redesign-application .month-weekdays span {
+  font-family: var(--tp-head);
+  font-weight: 500;
+  font-stretch: 115%;
+  letter-spacing: 0.14em;
+  color: var(--tp-quiet);
+}
+.redesign-application .month-cell-head button {
+  font-family: var(--tp-head);
+  font-stretch: 105%;
+  font-variant-numeric: tabular-nums;
+}
+.redesign-application .month-event small {
+  font-family: var(--tp-head);
+  font-stretch: 105%;
+}
+.redesign-application .month-selected h2 {
+  font-family: var(--tp-head);
+  font-weight: 300;
+  font-stretch: 125%;
+}
+.redesign-application .month-app .cal-letter {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  letter-spacing: 0.1em;
+  color: var(--tp-quiet);
+}
+.redesign-application .month-app .cal-day-n {
+  font-family: var(--tp-head);
+  font-stretch: 105%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Settings → Calendar color ────────────────────────────────────────── */
+
+.settings-subhead {
+  font: 600 11px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 26px 0 12px;
+  opacity: 0.8;
+}
+.calendar-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px 6px;
+}
+.calendar-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 4px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.calendar-swatch span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(246, 243, 236, 0.18);
+}
+.calendar-swatch.follow span {
+  background: conic-gradient(#1d4842 0 25%, #5a0b25 0 50%, #1b2a5e 0 75%, #876808 0);
+}
+.calendar-swatch small {
+  font: 400 11px/1.2 var(--font-ui);
+  text-align: center;
+  opacity: 0.8;
+}
+.calendar-swatch[aria-checked='true'] span {
+  box-shadow: var(--ring-selected);
+}
+.calendar-swatch[aria-checked='true'] small {
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* ── fit, after the first look ────────────────────────────────────────── */
+.redesign-application .agenda-month-label {
+  gap: 0.6em;
+}
+.redesign-application .agenda-date button {
+  height: auto;
+}
+.redesign-application .agenda-date strong {
+  flex: none;
+}
+@media (max-width: 819px) {
+  .redesign-application .month-header h1,
+  .redesign-application .month-toggle {
+    font-size: 26px;
+  }
+  .redesign-application .month-selected h2 {
+    font-size: 19px;
+  }
+  .redesign-application .agenda-week {
+    left: 4px;
+  }
+}
+.redesign-application .month-overflow,
+.redesign-application .agenda-more strong {
+  font-family: var(--tp-head);
+  font-stretch: 108%;
+  letter-spacing: 0.04em;
+}
+.redesign-application .agenda-sheet :is(.weather-phone-range, .board-forecast, .weather-inset-line) {
+  font-family: var(--tp-head);
+  font-stretch: 105%;
+}
+.redesign-application .calendar-swatch,
+.redesign-application .calendar-swatch small {
+  color: #f6f3ec;
+}

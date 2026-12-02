@@ -23,6 +23,10 @@ export interface Settings {
      device's reading size. The type and the 28px grid scale together, so the
      dots stay under the lines at every step. */
   zoom: number
+  /* The calendar's one colour (December 2026, after Timepage): the timeline,
+     the month and the day sheet are drawn in a single hue, whatever notebook
+     was open last. Empty means follow the notebook, as before. */
+  calendarColor: string
 }
 
 /* Quarters, and nothing between them — because 28 × the zoom has to come out
@@ -42,6 +46,7 @@ const FALLBACK: Settings = {
   themeNotebook: '',
   notebook: 'field-notes',
   zoom: 1,
+  calendarColor: '#1D4842',
 }
 
 /* What the dial opens at, by device class. Spectral 17 at arm's length on a
@@ -80,6 +85,11 @@ function read(): Settings {
       themeNotebook: typeof parsed.themeNotebook === 'string' ? parsed.themeNotebook : '',
       notebook: typeof parsed.notebook === 'string' ? parsed.notebook : FALLBACK.notebook,
       zoom: ZOOMS.includes(parsed.zoom as (typeof ZOOMS)[number]) ? (parsed.zoom as number) : 1,
+      calendarColor:
+        typeof parsed.calendarColor === 'string' &&
+        (parsed.calendarColor === '' || /^#[0-9a-f]{6}$/i.test(parsed.calendarColor))
+          ? parsed.calendarColor
+          : FALLBACK.calendarColor,
     }
     /* Once per device, first boot after this shipped: a stored zoom of 1
        cannot have been deliberate, because 1 was the only value a device ever

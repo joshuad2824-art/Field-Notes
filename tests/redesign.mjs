@@ -104,7 +104,7 @@ try {
   await shot('09-iphone-today')
   await visit('/day/' + today, 390, 844)
   await shot('10-iphone-agenda')
-  await page.locator('.agenda-date button').first().click()
+  await page.locator('.agenda-date button.today').click()
   assert.ok(await page.locator('.agenda-sheet.is-open').isVisible())
   assert.ok(
     await page
