@@ -24,6 +24,17 @@ export interface DailyForecast {
   high: number
   low: number
   rainChance?: number
+  /* The rest of what Timepage's day card shows (December 2026). All
+     optional: a reading cached before they were asked for still renders,
+     and a field the service leaves out is a line the card leaves out. */
+  sunrise?: string
+  sunset?: string
+  uv?: number
+  wind?: number
+  /* Degrees the wind comes from. */
+  windFrom?: number
+  humidityLow?: number
+  humidityHigh?: number
 }
 
 export interface Reading {
@@ -66,15 +77,19 @@ export async function forecast(
     latitude: String(place.lat),
     longitude: String(place.lon),
     current: 'temperature_2m,weather_code,is_day',
-    daily: 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max',
+    daily:
+      'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_direction_10m_dominant,relative_humidity_2m_max,relative_humidity_2m_min',
     timezone: 'auto',
     forecast_days: '14',
   })
-  if (unit === 'F') query.set('temperature_unit', 'fahrenheit')
+  if (unit === 'F') {
+    query.set('temperature_unit', 'fahrenheit')
+    query.set('wind_speed_unit', 'mph')
+  }
 
   const body = (await ask(`${FORECAST}?${query}`, signal)) as {
     current?: { temperature_2m?: unknown; weather_code?: unknown; is_day?: unknown }
-    daily?: { time?: unknown[]; temperature_2m_max?: unknown[]; temperature_2m_min?: unknown[]; weather_code?: unknown[]; precipitation_probability_max?: unknown[] }
+    daily?: Record<string, unknown[] | undefined> & { time?: unknown[] }
   }
 
   const temp = num(body.current?.temperature_2m)
@@ -94,7 +109,24 @@ export async function forecast(
     const dayLow = num(body.daily?.temperature_2m_min?.[i])
     if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || dayCode === null || dayHigh === null || dayLow === null) continue
     const rainChance = num(body.daily?.precipitation_probability_max?.[i])
-    daily.push({ date, code: dayCode, high: dayHigh, low: dayLow, ...(rainChance === null ? {} : { rainChance }) })
+    const field = (key: string) => num(body.daily?.[key]?.[i])
+    /* Sunrise and sunset come as local "YYYY-MM-DDTHH:MM"; the card wants
+       the clock only. */
+    const clockOf = (key: string) => {
+      const v = body.daily?.[key]?.[i]
+      return typeof v === 'string' && /T\d{2}:\d{2}/.test(v) ? v.slice(11, 16) : undefined
+    }
+    const extra: Partial<DailyForecast> = {
+      sunrise: clockOf('sunrise'),
+      sunset: clockOf('sunset'),
+      uv: field('uv_index_max') ?? undefined,
+      wind: field('wind_speed_10m_max') ?? undefined,
+      windFrom: field('wind_direction_10m_dominant') ?? undefined,
+      humidityLow: field('relative_humidity_2m_min') ?? undefined,
+      humidityHigh: field('relative_humidity_2m_max') ?? undefined,
+    }
+    for (const k of Object.keys(extra) as (keyof DailyForecast)[]) if (extra[k] === undefined) delete extra[k]
+    daily.push({ date, code: dayCode, high: dayHigh, low: dayLow, ...(rainChance === null ? {} : { rainChance }), ...extra })
   }
 
   return {

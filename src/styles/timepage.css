@@ -436,12 +436,6 @@
   color: var(--tp-quiet);
   opacity: 0.7;
 }
-.month-panel-head > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .month-panel-head h2 {
   margin: 0;
   font: 300 30px/1 var(--tp-head);
@@ -1039,4 +1033,279 @@
 /* The month's days take a vertical swipe as a step, not a scroll. */
 .heat-grid.steps {
   touch-action: pan-x;
+}
+
+/* ── the day, whole (December 1, fifth pass) ──────────────────────────────
+   Timepage's day page: on a phone a page of its own over the timeline, on a
+   tablet and a desk the column beside it. All day as tiles, the schedule as a
+   list or on the hours, the same date in earlier years, and the day's weather
+   in full. */
+
+.redesign-application .day-page-head h1 {
+  text-transform: uppercase;
+}
+.redesign-application .day-page-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24px 0 12px;
+}
+.redesign-application .day-page-label h2 {
+  margin: 0;
+}
+.redesign-application .day-hours-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -8px -6px -8px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tp-quiet);
+}
+.redesign-application .day-hours-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.redesign-application .day-hours-toggle.is-on {
+  background: var(--tp-tile);
+  color: var(--tp-ink);
+}
+
+/* All day: tiles, two abreast, each with its calendar's pill. */
+.redesign-application .agenda-sheet > section.day-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.redesign-application .day-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 12px 14px 12px 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tp-tile);
+  color: var(--tp-ink);
+  text-align: left;
+}
+.redesign-application .day-tile::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+.redesign-application .day-tile-title {
+  font: 500 14px/1.3 var(--font-ui);
+}
+.redesign-application .day-tile-place {
+  font: 400 12px/1.3 var(--font-ui);
+  color: var(--tp-quiet);
+}
+
+/* The schedule on the hours. */
+.redesign-application .agenda-sheet > section.day-hours {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.redesign-application .day-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--tp-ink) 9%, transparent);
+}
+.redesign-application .day-hour span {
+  position: absolute;
+  left: 12px;
+  top: -7px;
+  padding-right: 6px;
+  background: var(--tp-tile);
+  font: 500 10px/1 var(--tp-head);
+  font-stretch: 110%;
+  letter-spacing: 0.06em;
+  color: var(--tp-quiet);
+}
+.redesign-application .day-now {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  margin-top: 14px;
+  height: 0;
+  border-top: 1.5px solid var(--tp-ink);
+  z-index: 2;
+}
+.redesign-application .day-now::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4.75px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tp-ink);
+}
+.redesign-application .day-block {
+  position: absolute;
+  margin-top: 15px;
+  left: calc(60px + (100% - 68px) * var(--lane) / var(--lanes));
+  width: calc((100% - 68px) / var(--lanes) - 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  padding: 4px 8px 4px 10px;
+  border: 0;
+  border-left: 3px solid var(--bar);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bar) 26%, var(--tp-tile));
+  color: var(--tp-ink);
+  text-align: left;
+}
+.redesign-application .day-block strong {
+  font: 600 12.5px/1.25 var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.redesign-application .day-block.is-short {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  padding-top: 3px;
+}
+.redesign-application .day-block.is-short small {
+  flex: none;
+  white-space: nowrap;
+}
+.redesign-application .day-block small {
+  font: 400 11px/1.2 var(--font-ui);
+  color: color-mix(in srgb, var(--tp-ink) 70%, transparent);
+}
+
+/* On this day: the year above each page. */
+.redesign-application .agenda-sheet > section.day-earlier {
+  display: grid;
+  gap: 14px;
+}
+.redesign-application .day-earlier-year {
+  display: block;
+  margin-bottom: 4px;
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .day-earlier .row-page {
+  padding: 0;
+}
+
+/* The weather, whole. */
+.redesign-application .day-weather-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.redesign-application .day-weather-top > svg {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.redesign-application .day-weather-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 400 13px/1.3 var(--font-ui);
+  color: var(--tp-quiet);
+}
+.redesign-application .day-weather-top strong {
+  font: 300 30px/1.1 var(--tp-head);
+  font-stretch: 125%;
+  color: var(--tp-ink);
+}
+.redesign-application .day-weather-top strong span {
+  font-size: 0.6em;
+  color: var(--tp-quiet);
+}
+.redesign-application .day-weather-place {
+  font-size: 12px;
+  opacity: 0.85;
+}
+.redesign-application .day-weather dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--tp-ink) 10%, transparent);
+}
+.redesign-application .day-weather dt {
+  font: 600 9.5px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .day-weather dd {
+  margin: 3px 0 0;
+  font: 400 15px/1.2 var(--font-ui);
+  color: var(--tp-ink);
+}
+
+/* A row's empty part opens the day too. */
+.redesign-application .agenda-day {
+  cursor: pointer;
+}
+
+/* On a phone the day is a page of its own, the whole screen, like
+   Timepage's — not a sheet with the timeline showing above it. */
+@media (max-width: 819px) {
+  .redesign-application .agenda-sheet.day-page.is-open {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border-radius: 0;
+    padding: calc(var(--safe-top) + 36px) 20px calc(var(--pill-lane, 96px) + 16px);
+    overscroll-behavior: contain;
+  }
+  .redesign-application .agenda-sheet.day-page h1 {
+    font-size: 44px;
+  }
+}
+.redesign-application .day-page-head .agenda-day-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+  white-space: nowrap;
+}
+@media (max-width: 819px) {
+  .redesign-application .agenda-sheet.day-page h1 {
+    font-size: clamp(30px, 9.6vw, 44px);
+  }
+}
+@media (min-width: 600px) and (max-width: 819px) {
+  .redesign-application .agenda-sheet.day-page.is-open > * {
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }

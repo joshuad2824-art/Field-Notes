@@ -1,5 +1,4 @@
 import { useWorkCalendar } from '../work-calendar/calendar'
-import { TitleChevron } from '../components/NotebookSwitcher'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eventOnDay } from '../lib/event-range'
 import { shiftDate } from '../lib/event-recurrence'
@@ -7,17 +6,15 @@ import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
 import { useAppleCalendar } from '../apple/calendar'
 import { livePages } from '../lib/db'
 import { isoDay, readableDay } from '../lib/format'
-import { dayOf, dayWord, weekNumber } from '../lib/calendar'
+import { weekNumber } from '../lib/calendar'
 import { useWeather } from '../weather/store'
 import { WeatherGlyph } from '../components/WeatherGlyph'
 import { degrees } from '../weather/codes'
 import { MONTH_DOCKED, MonthPanel } from '../components/MonthPanel'
 import { navigate, to } from '../lib/router'
 import { useLive } from '../lib/useLive'
-import { PageRow } from '../components/PageRow'
 import { EventRow } from '../components/EventRow'
-import { SienaItemCard } from '../components/SienaItemCard'
-import { BoardWeather } from '../components/BoardWeather'
+import { DayPage } from '../components/DayPage'
 import { selectCalendarDate } from '../lib/calendar-view'
 import { useDismiss } from '../lib/dismiss'
 import { useMediaQuery } from '../lib/media'
@@ -44,7 +41,8 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
        arriving, earlier weeks added. Safari has no scroll anchoring of its
        own, so this is the app's. */
     anchor = useRef<{ day: string; off: number } | null>({ day: iso, off: 0 }),
-    settling = useRef(false)
+    settling = useRef(false),
+    sheet = useRef<HTMLElement>(null)
   const today = isoDay()
   const pages = useLive(livePages, [], []),
     localEvents = useLive(liveEvents, [], []),
@@ -165,7 +163,12 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
   const phone = useMediaQuery('(max-width: 819px)'),
     docked = useMediaQuery(MONTH_DOCKED)
   useDismiss(detail && phone, () => setDetail(false))
-  const date = new Date(selected + 'T12:00:00')
+  const daySwipe = useRef<{ x: number; y: number; t: number } | null>(null)
+  const stepDay = (by: number) => {
+    const next = shiftDate(selected, by)
+    goTo(next)
+    sheet.current?.scrollTo({ top: 0 })
+  }
   return (
     <div className="app agenda-app">
       <main className={`agenda-layout${monthOpen && !docked ? ' month-open' : ''}${docked ? ' is-docked' : ''}`}>
@@ -175,6 +178,10 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
           around={focusDay}
           onClose={() => setMonthOpen(false)}
           onGo={goTo}
+          onOpen={(day) => {
+            goTo(day)
+            choose(day)
+          }}
         />
         {monthOpen && !docked ? (
           <button
@@ -224,6 +231,10 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
               <section
                 key={day}
                 data-day={day}
+                onClick={(e) => {
+                  /* The empty part of a row opens the day, like the date. */
+                  if (!(e.target as HTMLElement).closest('button, a')) choose(day)
+                }}
                 className={`agenda-day${!daily.length && !rs.length ? ' is-empty' : ''}${day === today ? ' is-today' : ''}${day < today ? ' is-past' : ''}${new Date(day + 'T12:00:00').getDay() === 0 ? ' week-start' : ''}`}
               >
                 {new Date(day + 'T12:00:00').getDay() === 0 ? (
@@ -294,56 +305,35 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
             </svg>
           </button>
         ) : null}
-        <aside className={`agenda-sheet scroll${detail ? ' is-open' : ''}`}>
-          <header>
-            <h1 id="desk-heading">
-              <button
-                className="agenda-day-heading"
-                onClick={() => navigate(to.calendar(selected.slice(0, 7)))}
-                title={`Open ${date.toLocaleDateString([], { month: 'long', year: 'numeric' })}`}
-              >
-                {dayWord(selected, today)}
-                <TitleChevron />
-              </button>
-            </h1>
-            <p>
-              {selected === today || Math.abs(new Date(selected + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) <= 86400000
-                ? `${date.toLocaleDateString([], { weekday: 'long' })}, `
-                : ''}
-              {date.toLocaleDateString([], { day: 'numeric', month: 'long' })} · Week {weekNumber(selected)}
-            </p>
-          </header>
-          <h2>Schedule</h2>
-          <section>
-            {events
-              .filter((e) => eventOnDay(e, selected))
-              .map((e) => (
-                <EventRow key={e.id} event={e} />
-              ))}
-            {!events.some((e) => eventOnDay(e, selected)) ? (
-              <p>Nothing on the calendar.</p>
-            ) : null}
-          </section>
-          <h2>Weather</h2>
-          <BoardWeather compact />
-          <h2>Remember</h2>
-          <section>
-            {reminders(selected).map((i) => (
-              <SienaItemCard key={i.id} item={i} />
-            ))}
-            {!reminders(selected).length ? <p>Nothing due on this day.</p> : null}
-          </section>
-          <h2>Written today</h2>
-          <section className="agenda-written">
-            {pages
-              .filter((p) => dayOf(p) === selected)
-              .map((p) => (
-                <PageRow key={p.id} page={p} showNotebook />
-              ))}
-            {!pages.some((p) => dayOf(p) === selected) ? (
-              <button onClick={() => navigate(to.today())}>Open today's page</button>
-            ) : null}
-          </section>
+        <aside
+          ref={sheet}
+          className={`agenda-sheet day-page scroll${detail ? ' is-open' : ''}`}
+          aria-label={readableDay(selected)}
+          /* On a phone the day is a page: a swipe to the left is the next
+             day and to the right the one before, as in Timepage. */
+          onTouchStart={(e) => {
+            if (phone) daySwipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }
+          }}
+          onTouchEnd={(e) => {
+            const s = daySwipe.current
+            daySwipe.current = null
+            if (!s) return
+            const dx = e.changedTouches[0].clientX - s.x,
+              dy = e.changedTouches[0].clientY - s.y
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s.t < 700)
+              stepDay(dx < 0 ? 1 : -1)
+          }}
+        >
+          <DayPage
+            key={selected}
+            day={selected}
+            today={today}
+            events={events.filter((e) => eventOnDay(e, selected))}
+            reminders={reminders(selected)}
+            pages={pages}
+            forecast={forecast.get(selected)}
+            unit={weather?.unit ?? 'F'}
+          />
         </aside>
       </main>
     </div>

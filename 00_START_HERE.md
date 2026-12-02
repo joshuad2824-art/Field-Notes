@@ -23,6 +23,14 @@ Fourth pass: every event on a busy day is listed, read-only events open a card
 when tapped, the month opens on the right day, wider shading steps, and a
 vertical swipe steps the month. Branch `claude/timepage-phone-pass`.
 
+Fifth pass: the day, whole. On a phone (and the iPad mini upright) a tap on a
+date, the empty part of a day, or the day's heading under the month opens
+Timepage's day page over the timeline: all-day tiles, the schedule as a list or
+on the hours, On this day (pages from the same date in earlier years), the
+day's full weather, Remember, Written. Swipe left and right for the next and
+previous day; ← or Escape closes. The month panel's ‹ › arrows are gone.
+Branch `claude/timepage-day-view`; `tests/day-page.mjs`.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in
