@@ -30,6 +30,7 @@ From Joshua's screen recording of Timepage. Detail: `docs/2026-12-01 - Timepage 
 - **Calendar headings are Archivo Wide** (the variable cut, width axis) at 125% and weight 300; labels are its small spaced capitals. `src/styles/timepage.css`, loaded last.
 - **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Week numbers on Sunday dividers, today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today. **Tests find a day's row by `data-day`, never by position.**
 - **The month beside the timeline** (`MonthPanel`, `HeatMonth`): a swipe right on the timeline or a tap on the month up its edge slides it in and pushes the timeline over. Days are shaded by how full they are; calendar dots shade by one calendar (`lib/calendar-sources.ts`, the bars' own colours). A second tap on a day takes the timeline there. The phone's calendar screen uses the same heat month.
+- **On a desk, the iPad on its side and the iPad mini upright the month is docked** (`MONTH_DOCKED`: ≥1000 and 700–819) as Timepage's Mac sidebar: views, year, twelve month chips, the shaded month, the dots. Between 820 and 999 it still slides in. **A day's events stay together beside the date** from 820 up — one column, a second only past four (`--rows`).
 
 ## November 11 — share, find in page, undo delete, search
 

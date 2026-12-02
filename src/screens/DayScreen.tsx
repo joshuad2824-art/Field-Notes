@@ -11,7 +11,7 @@ import { dayOf, dayWord, weekNumber } from '../lib/calendar'
 import { useWeather } from '../weather/store'
 import { WeatherGlyph } from '../components/WeatherGlyph'
 import { degrees } from '../weather/codes'
-import { MonthPanel } from '../components/MonthPanel'
+import { MONTH_DOCKED, MonthPanel } from '../components/MonthPanel'
 import { navigate, to } from '../lib/router'
 import { useLive } from '../lib/useLive'
 import { PageRow } from '../components/PageRow'
@@ -151,19 +151,21 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     setDetail(true)
     selectCalendarDate(day)
   }
-  const phone = useMediaQuery('(max-width: 819px)')
+  const phone = useMediaQuery('(max-width: 819px)'),
+    docked = useMediaQuery(MONTH_DOCKED)
   useDismiss(detail && phone, () => setDetail(false))
   const date = new Date(selected + 'T12:00:00')
   return (
     <div className="app agenda-app">
-      <main className={`agenda-layout${monthOpen ? ' month-open' : ''}`}>
+      <main className={`agenda-layout${monthOpen && !docked ? ' month-open' : ''}${docked ? ' is-docked' : ''}`}>
         <MonthPanel
+          docked={docked}
           open={monthOpen}
           around={monthLabel}
           onClose={() => setMonthOpen(false)}
           onGo={goTo}
         />
-        {monthOpen ? (
+        {monthOpen && !docked ? (
           <button
             className="month-panel-scrim"
             aria-label="Close the month"
@@ -200,7 +202,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
             if (!s) return
             const dx = e.changedTouches[0].clientX - s.x,
               dy = e.changedTouches[0].clientY - s.y
-            if (dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s.t < 700)
+            if (!docked && dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s.t < 700)
               setMonthOpen(true)
           }}
         >
@@ -230,7 +232,17 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                     <strong>{Number(day.slice(-2))}</strong>
                   </button>
                 </div>
-                <div className={`agenda-band${daily.length + rs.length > 2 ? ' crowded' : ''}`}>
+                <div
+                  className={`agenda-band${daily.length + rs.length > 2 ? ' crowded' : ''}`}
+                  /* On a wide screen a day's events stay together beside its
+                     date: one column down, and a second only past four. */
+                  style={{
+                    ['--rows' as string]:
+                      daily.length + rs.length > 4
+                        ? Math.ceil((daily.length + rs.length) / 2)
+                        : Math.max(1, daily.length + rs.length),
+                  }}
+                >
                   {daily.map((e) => (
                     <EventRow key={e.id} event={e} />
                   ))}
