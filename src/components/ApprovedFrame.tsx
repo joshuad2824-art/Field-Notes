@@ -96,11 +96,15 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   useEffect(() => {
     if (routeBook && routeBook !== settings.themeNotebook) setSettings({ themeNotebook: routeBook })
   }, [routeBook, settings.themeNotebook])
-  /* The calendar keeps one colour of its own (Settings → Calendar color), and
-     Today wears it too (December 2026, the first room of the restyle);
-     everywhere else the theme is the notebook's. */
-  const themeColor =
-    (calendarView || home) && settings.calendarColor ? settings.calendarColor : activeBook?.color
+  /* One colour for the app (Settings → App color, stored as calendarColor
+     from when only the calendar wore it). Every room that is not a notebook
+     wears it — Today, the calendar, Settings, Search, From Siena,
+     Reminders, Trash, the Archive, Theology. A notebook, its pages and the
+     St. John desk wear their own covers; the Workshop keeps its wood.
+     '' follows the notebook everywhere, as before December 2026. */
+  const inNotebook = !!routeBook || route.name === 'notebook-desk'
+  const appColored = !inNotebook && !workshop
+  const themeColor = appColored && settings.calendarColor ? settings.calendarColor : activeBook?.color
   useEffect(() => {
     applyTheme(themeColor)
     setEdgeColor(
@@ -108,11 +112,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         ? '#2A2622'
         : ['calendar', 'day'].includes(route.name)
           ? coverColor(themeColor)
-          : home
+          : appColored
             ? gutterOf(themeColor)
             : '#001011',
     )
-  }, [themeColor, route.name, home])
+  }, [themeColor, route.name, appColored])
   useEffect(() => {
     setColors(false)
     closeEventCard()
@@ -729,7 +733,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         ) : null}
         {quick ? <QuickNote onClose={() => setQuick(false)} /> : null}
         {asking ? <AskSiena pages={pages} onClose={() => setAsking(false)} /> : null}
-        {colors ? <ColorTray notebook={themeBook} pageId={pageId || undefined} onClose={() => setColors(false)} /> : null}
+        {colors ? <ColorTray notebook={appColored ? undefined : themeBook} pageId={pageId || undefined} onClose={() => setColors(false)} /> : null}
         {manage ? (
           <NotebookManager
             focus={manage.focus}

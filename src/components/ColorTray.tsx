@@ -19,7 +19,10 @@ export function ColorTray({
   pageId,
   onClose,
 }: {
-  notebook: string
+  /* The notebook whose cover to change; left out, the tray sets the app's
+     colour (Settings → App color) instead — what Today, the calendar and
+     every room that is not a notebook wear. */
+  notebook?: string
   pageId?: string
   onClose: () => void
 }) {
@@ -29,7 +32,8 @@ export function ColorTray({
     undefined,
   )
   useAllNotebooks()
-  const book = notebookOf(notebook)
+  const book = notebook ? notebookOf(notebook) : undefined
+  const app = !notebook
   const settings = useSettings()
   const ref = useRef<HTMLDivElement>(null)
   const [error, setError] = useState('')
@@ -46,13 +50,15 @@ export function ColorTray({
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label="Notebook colors"
+        aria-label={app ? 'App colors' : 'Notebook colors'}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="color-name">
-          {book
-            ? `${book.name} · ${colorName(book.color)}`
-            : 'Open a notebook to choose its cover'}{' '}
+          {app
+            ? `Field Notes · ${settings.calendarColor ? colorName(settings.calendarColor) : 'Follows the notebook'}`
+            : book
+              ? `${book.name} · ${colorName(book.color)}`
+              : 'Open a notebook to choose its cover'}{' '}
           {error ? <span role="alert">{error}</span> : null}
         </div>
         <button className="colors-toggle" aria-label="Close colors" onClick={onClose}>
@@ -78,11 +84,16 @@ export function ColorTray({
                 key={color}
                 title={`${COLOR_NAMES[i]} ${color}`}
                 aria-label={COLOR_NAMES[i]}
-                aria-pressed={!!book && coverColor(book.color).toUpperCase() === color}
-                disabled={!book || isReserved(book.id)}
+                aria-pressed={
+                  app
+                    ? settings.calendarColor.toUpperCase() === color
+                    : !!book && coverColor(book.color).toUpperCase() === color
+                }
+                disabled={!app && (!book || isReserved(book.id))}
                 style={{ backgroundColor: color }}
                 onClick={() => {
-                  if (book)
+                  if (app) setSettings({ calendarColor: color })
+                  else if (book)
                     void recolorNotebook(book.id, color).catch(() =>
                       setError('Could not save the cover. Try again.'),
                     )
