@@ -34,7 +34,13 @@ Branch `claude/timepage-day-view`; `tests/day-page.mjs`.
 Sixth pass, the first room of the restyle: Today wears the calendar's colour —
 one hue at a few depths, the date the one light tile, Siena's note still cream
 — with headings and labels in the wide Archivo. `src/styles/today.css`. Branch
-`claude/timepage-today-board`. Next rooms: notebooks and pages, then the rest.
+`claude/timepage-today-board`.
+
+Seventh pass, the second room: the notebooks and pages. The shelf on its
+darkest depth; the notebook's name, the list's groups, each page's when-and-
+how-long line, the page foot and the pill's room name in the wide Archivo.
+Nothing on the leaf moved. `src/styles/notebooks.css`. Branch
+`claude/timepage-notebooks`. Next: the rest of the rooms.
 
 ## November 11 — share, find in page, undo delete, search
 

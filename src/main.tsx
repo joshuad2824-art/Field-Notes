@@ -81,3 +81,4 @@ import './styles/daily.css'
    timeline's rows. Last of all. */
 import './styles/timepage.css'
 import './styles/today.css'
+import './styles/notebooks.css'

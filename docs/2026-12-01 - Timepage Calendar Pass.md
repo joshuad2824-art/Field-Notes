@@ -243,5 +243,36 @@ comes room by room, each its own preview. Today is first.
 - The room heading is changed on Today only (`.board-screen .room-heading`);
   the other rooms keep theirs until their turn.
 
+---
+
+## Seventh pass (December 2) — the notebooks and pages
+
+The second room of the restyle. `src/styles/notebooks.css`, loaded after
+`today.css`. A notebook already wears its own cover colour through
+`applyTheme`, so this room was already one hue at a few depths; the work
+was the type, and the ground under the shelf.
+
+- **The shelf on a desk** (the notebook list) stands on the colour's darkest
+  depth, `--tp-gutter`, like the timeline and Today. Its heading is the wide
+  Archivo, light, at 23px so FIELD NOTES fits the 272px column.
+- **The notebook's name** — the switcher at the head of its list on a phone
+  and on the leaf's toolbar — is the wide Archivo, light, in capitals.
+- **The list's groups** (Pinned, Today, Yesterday, This week, a date) and
+  **each page's line of when and how many words** are the calendar's small
+  spaced capitals. A page's title stays in Archivo and its first line in
+  Spectral; those are the page talking.
+- **The page foot** (words, edited, tags) moves from Courier to the wide
+  Archivo's small capitals; the tags keep the page's brass.
+- **The pill's room name is the wide Archivo in every room** — it is one
+  pill, so it moved once. Set at 11px and 110% so the longest names (The
+  Workshop, Quick Notes, From Siena) fit the well unclipped; checked on
+  thirteen routes at 390 and 1440.
+- **The room heading is one heading in every room** (FIELD NOTES on Today,
+  THEOLOGY, ST. JOHN), so it moved here once, through `--room-heading-font`,
+  rather than on Today alone as the sixth pass had it — `tests/room-headings.mjs`
+  holds them equal and caught the difference. 13px, 400, 125% wide, 0.22em.
+- **Nothing on the leaf moved**: the writing, its headings, the pen, the
+  28px grid.
+
 `tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
 base as well; it predates this work.

@@ -13,7 +13,8 @@ try{for(const width of [1440,820,390]){
  await page.goto(BASE+'/tests/redesign-check.html');await page.getByRole('button',{name:'Load redesign fixtures'}).click();await page.getByText('Fixtures ready').waitFor()
  const style=async selector=>page.locator(selector).evaluate(el=>{const s=getComputedStyle(el);return {size:s.fontSize,weight:s.fontWeight,family:s.fontFamily,spacing:s.letterSpacing,transform:s.textTransform,lineHeight:s.lineHeight}})
  await page.goto(BASE+'/overview');await page.locator('.board-header h1').waitFor();const today=await style('.board-header h1')
- assert.equal(today.size,'15px');assert.equal(today.weight,'500');assert.equal(today.spacing,'3.6px');assert.equal(today.transform,'uppercase')
+ // December 2026: the room heading moved to the calendar's wide Archivo.
+ assert.equal(today.size,'13px');assert.equal(today.weight,'400');assert.equal(today.spacing,'2.86px');assert.equal(today.transform,'uppercase');assert.match(today.family,/Archivo Wide/)
  await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${out}/${width}-today.png`})
  await page.goto(BASE+'/theology');await page.locator('.theology-heading h1').waitFor();assert.deepEqual(await style('.theology-heading h1'),today)
  await page.screenshot({path:`${out}/${width}-theology.png`})

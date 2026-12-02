@@ -1,0 +1,81 @@
+/* ── December 2026: the notebooks and pages, after Timepage ───────────────
+   The second room of the restyle. A notebook already wears its own colour
+   (its cover, through applyTheme), so here the work is the type, and the
+   ground: the shelf stands on the colour's darkest depth, as the timeline
+   and Today do, and the page list and the desk keep their own depths.
+
+   What does not move: anything on the leaf — the writing, its headings, the
+   pen, the 28px grid. Only the chrome around it, and the page foot's line.
+
+   The pill is in every room; its name moves to the wide Archivo here, once,
+   for all of them. Loaded after today.css. */
+
+/* The room heading — FIELD NOTES on Today, THEOLOGY, ST. JOHN — is one
+   heading in every room (room-heading.css, tests/room-headings.mjs), so it
+   moves to the wide Archivo everywhere at once. `expanded` is 125% wide;
+   the shorthand would otherwise reset the width to normal. */
+:root {
+  --room-heading-font: 400 expanded 13px var(--tp-head);
+  --room-heading-spacing: 0.22em;
+}
+.redesign-application .redesign-desk-header .notebook-switcher-label {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* The pill: the room's name. */
+.redesign-application .pill-room-name {
+  font: 500 11px var(--tp-head);
+  font-stretch: 110%;
+  letter-spacing: 0.1em;
+}
+
+/* The shelf on a desk: the notebook list, on the darkest depth. */
+.redesign-application .board-sidebar {
+  background: var(--tp-gutter);
+}
+.redesign-application .board-sidebar h1 {
+  font: 300 23px/1.1 var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.02em;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* The notebook's name — the switcher — at the head of its list and on the
+   leaf's toolbar. */
+.redesign-application .notebook-switcher-label {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The list's groups (Pinned, Today, This week …) and each page's line of
+   when and how long: the calendar's small spaced capitals. The title stays
+   in Archivo and the first line in Spectral — they are the page talking. */
+.redesign-application .list-group {
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .row-page .row-meta {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* The page foot: words, when it was edited, its tags. The tags keep the
+   page's brass; only the face moves. */
+.redesign-application .leaf .pagefoot-measure,
+.redesign-application .leaf .pagefoot-measure .foot-tag {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
