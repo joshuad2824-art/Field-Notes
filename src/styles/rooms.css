@@ -1,0 +1,111 @@
+/* ── December 2026: the other rooms, after Timepage ────────────────────────
+   The last of the restyle: the Workshop, Reminders, From Siena, Search,
+   Settings, Trash, Theology, the St. John desk and the Archive. The same
+   three moves as Today and the notebooks:
+
+   1. Room titles in the calendar's heading: the wide Archivo, light, in
+      capitals (REMINDERS, FROM SIENA, SETTINGS …).
+   2. Labels as its small spaced capitals — section names, counts, the dates
+      stamped on a note.
+   3. One colour at a few depths. These rooms wear the theme's ramp; the
+      tiles that wore a hue of their own (Siena's green, navy and moss; the
+      reminder form's navy) take its depths instead, and the rooms stand on
+      the darkest one.
+
+   What keeps its own colour or face: cream paper (Siena's note, the St. John
+   brief, the shop routine), the Workshop's wood, the Theology covers and the
+   St. John desk's coloured notes — each a thing with a cover of its own, as
+   a notebook's spine is. Titles of writing — a Siena note's heading, a
+   Theology book's name — keep Playfair, as a page's title does.
+
+   Loaded after notebooks.css. */
+
+/* ── room titles ── */
+
+.redesign-application :is(.board-collection .collection-header h1, .chrome .chrome-title, .workshop-heading h1, .workshop-heading h1 > button) {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.redesign-application :is(.board-collection .collection-header h1, .chrome .chrome-title, .workshop-heading h1) {
+  font-size: clamp(22px, 5.8vw, 30px);
+  line-height: 1.1;
+}
+/* Settings' title heads its narrow side column on a desk. */
+@media (min-width: 820px) {
+  .redesign-application header.chrome h1.chrome-title {
+    font-size: 21px;
+    letter-spacing: 0;
+  }
+}
+.redesign-application .workshop-heading h1 > button {
+  font-size: inherit;
+}
+
+/* ── section headings inside a room (Settings' cards) ── */
+
+.redesign-application :is(.settings-card > h2, .settings-card > summary, .settings-journal > summary, .settings-journal > h2, .overview-section-head h2, .siena-connect > h2) {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 300;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ── labels ── */
+
+.redesign-application :is(
+    .section-label,
+    .settings-subhead,
+    .reminder-group > h2,
+    .siena-collection section > h2,
+    .study-section-heading h2,
+    .notebook-desk h2:not(.work-cover h2):not(.work-section-heading h2),
+    .work-eyebrow,
+    .workshop-reference h2,
+    .workshop-reference h2 > button,
+    .reminders-count
+  ) {
+  font-family: var(--tp-head);
+  font-stretch: 120%;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.redesign-application :is(.notebook-desk h2, .workshop-reference h2) > :is(a, button) {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Dates and times stamped on a note or a reminder: the same small capitals,
+   a step lighter. They take the colour of the paper they sit on. */
+.redesign-application :is(.siena-item-top time, .siena-seen, .work-note-meta) {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── one colour ── */
+
+.redesign-application :is(.board-collection, main.notebook-desk) {
+  background: var(--tp-gutter);
+}
+.redesign-application .reminder-add {
+  background: var(--th-wash);
+}
+.redesign-application .siena-collection .siena-reminders {
+  background: var(--th-wash);
+}
+.redesign-application .siena-collection .siena-updates {
+  background: var(--th-base);
+}
+.redesign-application .siena-collection .siena-saved {
+  background: var(--tp-band-alt);
+}

@@ -40,7 +40,14 @@ Seventh pass, the second room: the notebooks and pages. The shelf on its
 darkest depth; the notebook's name, the list's groups, each page's when-and-
 how-long line, the page foot and the pill's room name in the wide Archivo.
 Nothing on the leaf moved. `src/styles/notebooks.css`. Branch
-`claude/timepage-notebooks`. Next: the rest of the rooms.
+`claude/timepage-notebooks`.
+
+Eighth pass, the last room: the Workshop, Reminders, From Siena, Search,
+Settings, Trash, Theology, the St. John desk and the Archive — titles in the
+calendar's heading, labels as its small capitals, the rooms on their darkest
+depth and From Siena's tiles in the theme's depths. Paper, the Workshop's
+wood and Theology's covers keep their colours. `src/styles/rooms.css`.
+Branch `claude/timepage-other-rooms`. With it the restyle is complete.
 
 ## November 11 — share, find in page, undo delete, search
 

@@ -274,5 +274,34 @@ was the type, and the ground under the shelf.
 - **Nothing on the leaf moved**: the writing, its headings, the pen, the
   28px grid.
 
+---
+
+## Eighth pass (December 2) — the other rooms
+
+The last room of the restyle: the Workshop, Reminders, From Siena, Search,
+Settings, Trash, Theology, the St. John desk and the Archive.
+`src/styles/rooms.css`, loaded after `notebooks.css`.
+
+- **Room titles** (THE WORKSHOP, REMINDERS, FROM SIENA, SETTINGS, TRASH,
+  ARCHIVE) are the calendar's heading — the wide Archivo, light, in
+  capitals — at 22–30px with the screen, and 21px heading Settings' narrow
+  side column. Checked unclipped at 320, 390, 744, 1024, 1440 and 1920.
+- **Settings' card headings** (SYNC, WEATHER, COLORS, the Journal and
+  Advanced folds) are the same face at 20px.
+- **Labels** — section names (Note, Reminders, Task updates, Saved,
+  Tomorrow, Church reminders, Your schedule, On your list, Tools on the
+  wall, Shop routine), the reminder count, Settings' subheads — are the
+  small spaced capitals; **the dates stamped on a note or a reminder** are
+  the same a step lighter, in the colour of the paper they sit on.
+- **One colour:** these rooms stand on `--tp-gutter`. From Siena's three
+  tiles took the theme's depths (wash, base, band) instead of a green, a
+  navy and a moss of their own, and the reminder form took the wash instead
+  of navy.
+- **Kept as they are, on purpose:** cream paper (Siena's note, the St. John
+  brief, the shop routine), the Workshop's wood, Theology's coloured covers
+  and the St. John desk's coloured notes — things with a cover of their own,
+  as a notebook's spine is; and the titles of writing (a Siena note's
+  heading, a Theology book's name) in Playfair, as a page's title is.
+
 `tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
 base as well; it predates this work.
