@@ -90,3 +90,35 @@ both suites had been reading the first row); the heat month's markers are
 counted by `data-heat`. `controls-review` allows the month's repeated buttons.
 Passing: `controls-review` (six widths), `redesign`, `event-ranges`,
 `event-recurrence`, `no-scrollbars`, typecheck, build.
+
+---
+
+## Third pass (same evening) — the calendar on a big screen
+
+Joshua recorded Timepage and Field Notes side by side, full screen on his
+32-inch monitor, and asked for the two changes that matter most there. He wants
+the iPad to work the same way.
+
+- **The month stays docked on the left** (`MonthPanel` with `docked`), as
+  Timepage's Mac sidebar does: the timeline / month grid switch, the year with
+  ‹ ›, the twelve months as chips (the one shown filled, the current one
+  brighter), the month's name, the shaded month, and the calendar dots. One tap
+  on a day takes the timeline there; the day sheet shows it. The month follows
+  the timeline as it scrolls. The sideways month label on the edge is hidden
+  while docked, and the swipe does nothing.
+- **Where it docks** (`MONTH_DOCKED`): 1000 px and wider — desks and the iPad
+  on its side (1133) — and 700–819 px, the iPad mini upright (744). Between 820
+  and 999 (a larger iPad upright) the day sheet already takes a column, and a
+  third would leave the timeline too narrow, so the month slides in there as on
+  a phone. The sheet is 360 px between 1000 and 1199 to leave the timeline room.
+- **A day's events stay together beside its date**, at the top of the row,
+  from 820 px up: one column down, and a second column right beside it only
+  past four items (`--rows`). They used to be spread over two halves of the
+  whole width — 800 px apart on the monitor — and centred in the row while the
+  date sat at its top.
+- On the iPad mini upright, docked, a busy day shows every event rather than
+  folding to "N more", because there is room.
+
+Not in this pass, and next if wanted: the month grid page's sidebar (the
+twelve months as a list), date numbers in the top-right corner with "Jan 1"
+on each month's first day, and as many events per cell as fit.

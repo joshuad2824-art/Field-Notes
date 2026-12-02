@@ -656,3 +656,174 @@
   outline: none;
   box-shadow: none;
 }
+
+/* ── December 1, third pass: the calendar on a big screen ────────────────
+   From Joshua's 32-inch monitor beside Timepage's own Mac window: three
+   still columns — the month kept on the left, the timeline, the day sheet —
+   and each day's events kept together beside the date instead of spread
+   across the width. The same on the iPad on its side and the iPad mini
+   upright (MONTH_DOCKED in MonthPanel.tsx). */
+
+/* A day's events: together, at the top of the row, beside the date. */
+@media (min-width: 820px) {
+  .redesign-application .agenda-band {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: repeat(var(--rows, 1), auto);
+    grid-auto-columns: minmax(0, 340px);
+    justify-content: start;
+    align-content: start;
+    gap: 12px 40px;
+    padding-top: 22px;
+  }
+  .redesign-application .agenda-day.is-empty .agenda-band {
+    padding-top: 0;
+  }
+  .redesign-application .agenda-band > .agenda-more {
+    display: none;
+  }
+}
+
+/* The docked month. */
+.redesign-application .agenda-layout.is-docked {
+  --dock-w: 248px;
+  padding-left: var(--dock-w);
+}
+@media (max-width: 1199px) {
+  .redesign-application .agenda-layout.is-docked {
+    --dock-w: 228px;
+  }
+}
+.redesign-application .agenda-layout.is-docked > .agenda-month-label {
+  display: none;
+}
+.redesign-application .agenda-layout.is-docked .month-panel {
+  width: var(--dock-w);
+  transform: none;
+  transition: none;
+  padding: calc(18px + var(--safe-top)) 18px var(--pill-lane);
+  gap: 14px;
+  background: #000;
+}
+/* The iPad mini upright: room for every event, so none are folded away. */
+@media (max-width: 819px) {
+  .redesign-application .agenda-layout.is-docked .agenda-band.crowded > .event-row,
+  .redesign-application .agenda-layout.is-docked .agenda-band.crowded > .agenda-reminder {
+    display: block;
+  }
+  .redesign-application .agenda-layout.is-docked .agenda-band.crowded > .agenda-reminder {
+    display: flex;
+  }
+  .redesign-application .agenda-layout.is-docked .agenda-band.crowded > .agenda-more {
+    display: none;
+  }
+}
+/* The chevron back to today centres on the timeline between the columns. */
+.redesign-application .agenda-layout.is-docked .agenda-to-today {
+  left: calc(var(--dock-w) + (100% - var(--dock-w)) / 2 - 22px);
+}
+@media (min-width: 1000px) {
+  .redesign-application .agenda-layout.is-docked .agenda-to-today {
+    left: calc(var(--dock-w) + (100% - var(--dock-w) - var(--sheet-w, 400px)) / 2 - 22px);
+  }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .redesign-application .agenda-layout.is-docked {
+    --sheet-w: 360px;
+  }
+  .redesign-application .agenda-layout.is-docked .agenda-sheet {
+    width: 360px;
+    flex-basis: 360px;
+  }
+}
+@media (min-width: 1200px) {
+  .redesign-application .agenda-layout.is-docked {
+    --sheet-w: 480px;
+  }
+}
+
+/* Timepage's two views, top left. */
+.month-panel-views {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.month-panel-views button {
+  width: 36px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--tp-quiet);
+  cursor: pointer;
+}
+.month-panel-views button.is-on {
+  color: var(--tp-ink);
+  background: color-mix(in srgb, var(--th-raised) 35%, transparent);
+}
+.month-panel-views svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+/* The year, and the twelve months under it. */
+.month-panel-year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.month-panel-year > span:first-child {
+  font: 300 30px/1 var(--tp-head);
+  font-stretch: 112%;
+  color: var(--th-soft);
+  font-variant-numeric: tabular-nums;
+}
+.month-panel-chips {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px 2px;
+}
+.month-panel-chips button {
+  border: 0;
+  border-radius: 5px;
+  padding: 6px 0;
+  min-height: 30px;
+  background: none;
+  color: var(--tp-quiet);
+  font: 500 10px var(--tp-head);
+  font-stretch: 112%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.month-panel-chips button.is-now {
+  color: var(--tp-ink);
+}
+.month-panel-chips button.is-on {
+  background: var(--tp-ink);
+  color: #0b1a1a;
+  font-weight: 700;
+}
+.month-panel-name {
+  margin: 8px 0 0;
+  font: 400 22px/1 var(--tp-head);
+  font-stretch: 118%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tp-ink);
+}
+.month-panel.is-docked .heat-day {
+  min-height: 34px;
+}
+.month-panel.is-docked .heat-day span {
+  width: 27px;
+  height: 27px;
+  font-size: 11.5px;
+}
+.month-panel.is-docked .heat-grid {
+  row-gap: 2px;
+}

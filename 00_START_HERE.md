@@ -15,6 +15,10 @@ Timepage's month — days shaded by how full they are, calendar dots to shade by
 one calendar, a second tap on a day to go there. Branch
 `claude/timepage-month-panel`.
 
+Third pass: on a big screen, the iPad on its side and the iPad mini upright,
+the month is docked on the left like Timepage's Mac sidebar, and each day's
+events stay together beside the date. Branch `claude/timepage-desk-sidebar`.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in

@@ -5,6 +5,16 @@ import { eventOnDay } from '../lib/event-range'
 import { dayWord, stepMonth } from '../lib/calendar'
 import { isoDay } from '../lib/format'
 import { useDismiss } from '../lib/dismiss'
+import { navigate, to } from '../lib/router'
+
+/* Where the month stays put beside the timeline instead of sliding in — a
+   desk, the iPad on its side, and the iPad mini upright (744). Between 820
+   and 999 (a larger iPad upright) the day sheet already takes a column, and
+   a third would leave the timeline too narrow to read, so the month slides
+   in there as it does on a phone. */
+export const MONTH_DOCKED = '(min-width: 1000px), (min-width: 700px) and (max-width: 819px)'
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 interface Props {
   open: boolean
@@ -13,40 +23,55 @@ interface Props {
   onClose: () => void
   /* Take the timeline to a day, and close. */
   onGo: (iso: string) => void
+  /* Kept beside the timeline rather than slid in (Timepage on a desk). */
+  docked?: boolean
 }
 
 /* The month beside the timeline — what Timepage shows when the timeline is
    swiped to the right. A tap picks a day and lists it underneath; a second
-   tap on the same day, or a tap on its heading, takes the timeline there. */
-export function MonthPanel({ open, around, onClose, onGo }: Props) {
+   tap on the same day, or a tap on its heading, takes the timeline there.
+
+   Docked, it is Timepage's desk sidebar instead: the two views, the year, the
+   twelve months, the shaded month and the calendar dots. A day is one tap
+   there, because the day sheet already shows the day. */
+export function MonthPanel({ open, around, onClose, onGo, docked = false }: Props) {
   const [month, setMonth] = useState(around.slice(0, 7)),
     [picked, setPicked] = useState(isoDay())
   const { events, written } = useMonthEvents(month)
   const panel = useRef<HTMLElement>(null)
-  useDismiss(open, onClose)
+  useDismiss(open && !docked, onClose)
   /* Each opening starts on the month being looked at, with today picked
      when today is in it. */
   useEffect(() => {
-    if (!open) return
+    if (!open || docked) return
     const m = around.slice(0, 7)
     setMonth(m)
     setPicked(isoDay().startsWith(m) ? isoDay() : around)
     panel.current?.focus({ preventScroll: true })
   }, [open])
+  /* Docked, the month follows the timeline as it scrolls. */
+  const aroundMonth = around.slice(0, 7)
+  useEffect(() => {
+    if (docked) setMonth(aroundMonth)
+  }, [docked, aroundMonth])
   const today = isoDay()
   const daily = events.filter((e) => eventOnDay(e, picked))
   const parts = new Date(month + '-01T12:00:00')
+  const year = Number(month.slice(0, 4))
   /* A swipe back to the left closes it, the way it came. */
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  const shown = docked || open
   return (
     <aside
       ref={panel}
-      className={`month-panel${open ? ' is-open' : ''}`}
+      className={`month-panel${shown ? ' is-open' : ''}${docked ? ' is-docked' : ''}`}
       aria-label="Month"
       tabIndex={-1}
-      aria-hidden={!open}
-      inert={!open || undefined}
-      onTouchStart={(e) => (swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+      aria-hidden={!shown}
+      inert={!shown || undefined}
+      onTouchStart={(e) => {
+        if (!docked) swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      }}
       onTouchEnd={(e) => {
         const s = swipe.current
         swipe.current = null
@@ -56,44 +81,105 @@ export function MonthPanel({ open, around, onClose, onGo }: Props) {
         if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) onClose()
       }}
     >
-      <header className="month-panel-head">
-        <p>{month.slice(0, 4)}</p>
-        <div>
-          <h2>{parts.toLocaleDateString([], { month: 'long' })}</h2>
-          <span className="month-panel-steps">
-            <button aria-label="Previous month" title="Previous month" onClick={() => setMonth(stepMonth(month, -1))}>
-              ‹
+      {docked ? (
+        <>
+          <nav className="month-panel-views" aria-label="Calendar view">
+            <button aria-label="Timeline" title="Timeline" aria-pressed="true" className="is-on">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                <path d="M9.5 4.5v15" />
+              </svg>
             </button>
-            <button aria-label="Next month" title="Next month" onClick={() => setMonth(stepMonth(month, 1))}>
-              ›
+            <button
+              aria-label="Month grid"
+              title="Month grid"
+              aria-pressed="false"
+              onClick={() => navigate(to.calendar(month))}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                <path d="M3.5 9.5h17M3.5 14.5h17M9.2 9.5v10M14.8 9.5v10" />
+              </svg>
             </button>
-          </span>
-        </div>
-      </header>
+          </nav>
+          <div className="month-panel-year">
+            <span>{year}</span>
+            <span className="month-panel-steps">
+              <button
+                aria-label="Previous year"
+                title="Previous year"
+                onClick={() => setMonth(`${year - 1}${month.slice(4)}`)}
+              >
+                ‹
+              </button>
+              <button
+                aria-label="Next year"
+                title="Next year"
+                onClick={() => setMonth(`${year + 1}${month.slice(4)}`)}
+              >
+                ›
+              </button>
+            </span>
+          </div>
+          <div className="month-panel-chips" role="group" aria-label={`Months of ${year}`}>
+            {MONTHS.map((m, i) => {
+              const key = `${year}-${String(i + 1).padStart(2, '0')}`
+              return (
+                <button
+                  key={m}
+                  className={`${key === month ? 'is-on' : ''}${key === today.slice(0, 7) ? ' is-now' : ''}`}
+                  aria-pressed={key === month}
+                  onClick={() => setMonth(key)}
+                >
+                  {m}
+                </button>
+              )
+            })}
+          </div>
+          <h2 className="month-panel-name">{parts.toLocaleDateString([], { month: 'long' })}</h2>
+        </>
+      ) : (
+        <header className="month-panel-head">
+          <p>{month.slice(0, 4)}</p>
+          <div>
+            <h2>{parts.toLocaleDateString([], { month: 'long' })}</h2>
+            <span className="month-panel-steps">
+              <button aria-label="Previous month" title="Previous month" onClick={() => setMonth(stepMonth(month, -1))}>
+                ‹
+              </button>
+              <button aria-label="Next month" title="Next month" onClick={() => setMonth(stepMonth(month, 1))}>
+                ›
+              </button>
+            </span>
+          </div>
+        </header>
+      )}
       <HeatMonth
         month={month}
         events={events}
         written={written}
-        selected={picked}
-        onPick={(iso) => (iso === picked ? onGo(iso) : setPicked(iso))}
+        selected={docked ? undefined : picked}
+        onPick={(iso) => (docked || iso === picked ? onGo(iso) : setPicked(iso))}
       />
-      <section className="month-panel-day">
-        <h3>
-          <button onClick={() => onGo(picked)} title="Show this day on the timeline">
-            {Math.abs(new Date(picked + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) <= 86400000
-              ? dayWord(picked, today)
-              : new Date(picked + 'T12:00:00').toLocaleDateString([], {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-          </button>
-        </h3>
-        {daily.map((e) => (
-          <EventRow key={e.id} event={e} />
-        ))}
-        {!daily.length ? <p>Nothing on the calendar.</p> : null}
-      </section>
+      {docked ? null : (
+        <section className="month-panel-day">
+          <h3>
+            <button onClick={() => onGo(picked)} title="Show this day on the timeline">
+              {Math.abs(new Date(picked + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) <= 86400000
+                ? dayWord(picked, today)
+                : new Date(picked + 'T12:00:00').toLocaleDateString([], {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+            </button>
+          </h3>
+          {daily.map((e) => (
+            <EventRow key={e.id} event={e} />
+          ))}
+          {!daily.length ? <p>Nothing on the calendar.</p> : null}
+        </section>
+      )}
       <CalendarDots events={events} />
     </aside>
   )
