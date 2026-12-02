@@ -11,6 +11,7 @@ import { dayOf, dayWord, weekNumber } from '../lib/calendar'
 import { useWeather } from '../weather/store'
 import { WeatherGlyph } from '../components/WeatherGlyph'
 import { degrees } from '../weather/codes'
+import { MonthPanel } from '../components/MonthPanel'
 import { navigate, to } from '../lib/router'
 import { useLive } from '../lib/useLive'
 import { PageRow } from '../components/PageRow'
@@ -32,6 +33,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     [count, setCount] = useState(BACK + 28),
     [monthLabel, setMonthLabel] = useState(iso),
     [toToday, setToToday] = useState<'up' | 'down' | null>(null),
+    [monthOpen, setMonthOpen] = useState(false),
     rail = useRef<HTMLDivElement>(null),
     /* The day at the top of the rail and how far its top sits from the
        rail's, kept so the view holds still while rows above it grow — events
@@ -115,6 +117,24 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
       window.clearTimeout(settle)
     }
   }, [])
+  /* From the month panel: bring the day into the rail if it is not loaded,
+     pin it to the top, and show it in the sheet. */
+  const goTo = (day: string) => {
+    setMonthOpen(false)
+    const end = shiftDate(start, count - 1)
+    if (day < start) {
+      setStart(shiftDate(day, -14))
+      setCount((n) => n + Math.round((new Date(start).getTime() - new Date(day).getTime()) / 86400000) + 14)
+    } else if (day > end) {
+      setCount((n) => n + Math.round((new Date(day).getTime() - new Date(end).getTime()) / 86400000) + 28)
+    }
+    anchor.current = { day, off: 0 }
+    setSelected(day)
+    selectCalendarDate(day)
+  }
+  /* A swipe to the right on the timeline brings the month in, as Timepage
+     does. Horizontal, deliberate, and never mistaken for a scroll. */
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null)
   const backToToday = () => {
     const el = rail.current,
       row = rowOf(isoDay())
@@ -136,12 +156,54 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
   const date = new Date(selected + 'T12:00:00')
   return (
     <div className="app agenda-app">
-      <main className="agenda-layout">
-        <div className="agenda-month-label">
+      <main className={`agenda-layout${monthOpen ? ' month-open' : ''}`}>
+        <MonthPanel
+          open={monthOpen}
+          around={monthLabel}
+          onClose={() => setMonthOpen(false)}
+          onGo={goTo}
+        />
+        {monthOpen ? (
+          <button
+            className="month-panel-scrim"
+            aria-label="Close the month"
+            tabIndex={-1}
+            onClick={() => setMonthOpen(false)}
+          />
+        ) : null}
+        <div
+          className="agenda-month-label"
+          role="button"
+          tabIndex={0}
+          onClick={() => setMonthOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setMonthOpen(true)
+            }
+          }}
+          aria-label="Open the month"
+          title="Open the month"
+        >
           <span>{monthLabel.slice(0, 4)}</span>{' '}
           {new Date(monthLabel + 'T12:00:00').toLocaleDateString([], { month: 'long' })}
         </div>
-        <div className="agenda-days scroll" ref={rail}>
+        <div
+          className="agenda-days scroll"
+          ref={rail}
+          onTouchStart={(e) =>
+            (swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() })
+          }
+          onTouchEnd={(e) => {
+            const s = swipe.current
+            swipe.current = null
+            if (!s) return
+            const dx = e.changedTouches[0].clientX - s.x,
+              dy = e.changedTouches[0].clientY - s.y
+            if (dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - s.t < 700)
+              setMonthOpen(true)
+          }}
+        >
           {days.map((day) => {
             const daily = events.filter((e) => eventOnDay(e, day)),
               rs = reminders(day)

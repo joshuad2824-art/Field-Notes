@@ -10,6 +10,11 @@ weather, quieter past days, a chevron back to today, and scrolling back as well
 as forward. Branch `claude/timepage-calendar-pass`; merging to `main` publishes.
 Detail: `docs/2026-12-01 - Timepage Calendar Pass.md`.
 
+Second pass: swipe right on the timeline (or tap the month up its edge) for
+Timepage's month — days shaded by how full they are, calendar dots to shade by
+one calendar, a second tap on a day to go there. Branch
+`claude/timepage-month-panel`.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in

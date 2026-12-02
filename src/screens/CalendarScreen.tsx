@@ -4,7 +4,7 @@ import { DAVIS_SOURCE_URL } from '../davis/wire'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
 import { useAppleCalendar } from '../apple/calendar'
 import { eventOnDay } from '../lib/event-range'
-import { MonthGrid } from '../components/MonthGrid'
+import { CalendarDots, HeatMonth } from '../components/HeatMonth'
 import { EventRow } from '../components/EventRow'
 import { useCalendarView, selectCalendarDate } from '../lib/calendar-view'
 import { eventsInMonth } from '../lib/events'
@@ -138,17 +138,14 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
           </div>
         </div>
         <div className="month-mobile">
-          <MonthGrid
+          <HeatMonth
             month={shown}
             selected={selected}
+            events={events}
             written={new Set(pages.filter((p) => p.notebook !== JOURNAL_NOTEBOOK).map(dayOf))}
-            events={
-              new Set(
-                cells.filter((d) => events.some((e) => eventOnDay(e, d.iso))).map((d) => d.iso),
-              )
-            }
             onPick={choose}
           />
+          <CalendarDots events={events} />
         </div>
         <section className="month-selected">
           <h2>

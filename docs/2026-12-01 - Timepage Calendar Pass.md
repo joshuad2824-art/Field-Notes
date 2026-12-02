@@ -55,3 +55,38 @@ Swipe from the timeline to a month whose days are shaded by how full they are,
 with calendar filters; then the week view with plain names ("Next Week",
 "2 Weeks From Now"), the event detail rows and countdown, and creating events
 with a time ruler.
+
+---
+
+## Second pass (same evening) — the month beside the timeline
+
+Joshua asked for the next step: Timepage's month that slides in from the
+timeline.
+
+- **Swipe right on the timeline** (a deliberate horizontal swipe, under 0.7 s,
+  more than 60 px and well wider than it is tall) or **tap the month written up
+  its edge** (Enter or Space from the keyboard). The month slides in from the
+  left and pushes the timeline over, so a strip of it still shows. A swipe back
+  to the left, a tap on the strip, or Escape closes it.
+- **The heat month** (`components/HeatMonth.tsx`): each day a circle, filled
+  deeper the fuller the day is — one, two, three or more events. Today is the
+  white circle; the picked day has a ring; a small dot under the number means
+  something was written that day (the old month's ring, moved).
+- **Calendar dots** at the foot: All, then each calendar with events that
+  month — Joshua, Family, Davis at Home, Apple Calendar, St. John — in the
+  colours their bars already wear (`lib/calendar-sources.ts`). Picking one
+  shades the month by that calendar alone: a ring for one event, a half fill
+  for two, a full fill for three or more. Remembered on the device; it never
+  changes what the timeline lists.
+- **Picking a day** lists it under the month. Tapping it again, or tapping its
+  heading, takes the timeline to that day — loading earlier or later weeks if
+  it is outside what is loaded — and shows it in the day sheet.
+- **The phone's calendar screen** uses the same heat month and dots in place of
+  the old small month.
+
+Tests: `event-ranges` and `event-recurrence` find the day's row by its
+`data-day` (the first row has been eight weeks back since the first pass, and
+both suites had been reading the first row); the heat month's markers are
+counted by `data-heat`. `controls-review` allows the month's repeated buttons.
+Passing: `controls-review` (six widths), `redesign`, `event-ranges`,
+`event-recurrence`, `no-scrollbars`, typecheck, build.

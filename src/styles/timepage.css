@@ -368,3 +368,291 @@
 .redesign-application .calendar-swatch small {
   color: #f6f3ec;
 }
+
+/* ── December 1, second pass: the month beside the timeline ──────────────
+   A swipe to the right on the timeline (or a tap on the month up its edge)
+   slides the month in from the left and pushes the timeline over, so a strip
+   of it still shows — Timepage's gesture. Days are shaded by how full they
+   are; the calendar dots at the foot shade by one calendar instead. */
+
+.redesign-application .agenda-layout {
+  --mp-w: min(86vw, 360px);
+  overflow: hidden;
+}
+.redesign-application .agenda-layout > :not(.month-panel, .month-panel-scrim) {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.redesign-application .agenda-layout.month-open > :not(.month-panel, .month-panel-scrim) {
+  transform: translateX(var(--mp-w));
+}
+.redesign-application .agenda-month-label {
+  cursor: pointer;
+  user-select: none;
+}
+.redesign-application .agenda-month-label:focus-visible {
+  outline: 2px solid var(--th-soft);
+  outline-offset: -4px;
+}
+
+.month-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--mp-w);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: calc(26px + var(--safe-top)) 20px var(--pill-lane);
+  background: var(--tp-gutter);
+  color: var(--tp-ink);
+  overflow: auto;
+  transform: translateX(-100%);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.month-panel.is-open {
+  transform: none;
+}
+.month-panel-scrim {
+  position: absolute;
+  inset: 0 0 0 var(--mp-w);
+  z-index: 7;
+  border: 0;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .month-panel,
+  .redesign-application .agenda-layout > :not(.month-panel, .month-panel-scrim) {
+    transition: none;
+  }
+}
+
+.month-panel-head p {
+  margin: 0 0 2px;
+  font: 300 15px var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.04em;
+  color: var(--tp-quiet);
+  opacity: 0.7;
+}
+.month-panel-head > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.month-panel-head h2 {
+  margin: 0;
+  font: 300 30px/1 var(--tp-head);
+  font-stretch: 125%;
+  text-transform: uppercase;
+  color: var(--th-soft);
+}
+.month-panel-steps {
+  display: flex;
+  gap: 6px;
+}
+.month-panel-steps button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--th-raised) 35%, transparent);
+  color: var(--tp-ink);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* The heat month — in the panel and on the phone's calendar. */
+.heat {
+  --heat-tint: var(--th-raised);
+}
+.heat-week,
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+.heat-week {
+  margin-bottom: 6px;
+}
+.heat-week span {
+  font: 500 10px var(--tp-head);
+  font-stretch: 115%;
+  letter-spacing: 0.1em;
+  color: var(--tp-quiet);
+}
+.heat-grid {
+  row-gap: 6px;
+}
+.heat-day {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--tp-ink);
+  cursor: pointer;
+}
+.heat-day span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font: 400 14px/1 var(--tp-head);
+  font-stretch: 105%;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 160ms;
+}
+.heat-day.outside {
+  opacity: 0.28;
+}
+.heat-day[data-heat='1'] span {
+  background: color-mix(in srgb, var(--heat-tint) 55%, transparent);
+}
+.heat-day[data-heat='2'] span {
+  background: color-mix(in srgb, var(--heat-tint) 82%, transparent);
+}
+.heat-day[data-heat='3'] span {
+  background: var(--heat-tint);
+}
+.heat.tinted .heat-day[data-heat='1'] span {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--heat-tint);
+}
+.heat.tinted .heat-day[data-heat='2'] span {
+  background: color-mix(in srgb, var(--heat-tint) 55%, transparent);
+}
+.heat.tinted .heat-day[data-heat='3'] span {
+  color: #0b1a1a;
+  font-weight: 600;
+}
+.heat-day.on span {
+  box-shadow: inset 0 0 0 1.5px var(--tp-ink);
+}
+.heat .heat-day.today span,
+.heat.tinted .heat-day.today span {
+  box-shadow: none;
+  background: var(--tp-ink);
+  color: #0b1a1a;
+  font-weight: 600;
+}
+.heat-day.written::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--tp-quiet);
+}
+.redesign-application .heat-day:focus-visible,
+.redesign-application .heat-day:focus {
+  outline: none;
+  box-shadow: none;
+}
+.heat-day:focus-visible span {
+  outline: 2px solid var(--th-soft);
+  outline-offset: 2px;
+}
+
+.month-panel-day h3 {
+  margin: 0 0 12px;
+}
+.month-panel-day h3 button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--tp-quiet);
+  font: 600 11px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.month-panel-day > p {
+  margin: 0;
+  font: 400 13px var(--font-ui);
+  color: var(--tp-quiet);
+}
+.month-panel-day .event-row-time {
+  font: 500 10px var(--tp-head);
+  font-stretch: 108%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+
+/* Timepage's calendar dots: All, then each calendar. */
+.calendar-dots {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+.calendar-dots-name {
+  font: 500 11px var(--tp-head);
+  font-stretch: 115%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.calendar-dots-row {
+  display: flex;
+  gap: 4px;
+}
+.calendar-dot {
+  width: 30px;
+  height: 36px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+.calendar-dot::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--dot);
+  transition: background-color 160ms;
+}
+.calendar-dot[aria-checked='true']::before {
+  background: var(--dot);
+}
+.calendar-dot:focus-visible::before {
+  outline: 2px solid var(--th-soft);
+  outline-offset: 2px;
+}
+
+/* On the phone's calendar the heat month takes the place of the old one. */
+.redesign-application .month-app .month-mobile .heat {
+  padding: 4px 6px 0;
+}
+.redesign-application .month-app .month-mobile .heat-day span {
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+}
+.redesign-application .month-app .month-mobile .calendar-dots {
+  padding: 14px 10px 0;
+}
+.month-panel:focus {
+  outline: none;
+}
+.redesign-application .month-panel:focus,
+.redesign-application .month-panel:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
