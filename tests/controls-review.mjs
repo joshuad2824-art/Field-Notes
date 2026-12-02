@@ -366,7 +366,7 @@ try {
     await page.waitForURL((u) => u.pathname === `/event/new/${today}`)
     checks++
     await visit(`/day/${today}`)
-    await page.locator('.agenda-date button').nth(3).click()
+    await page.locator(`[data-day="${plus(today, 3)}"] .agenda-date button`).click()
     await tap(pill().getByRole('button', { name: 'New event' }))
     await page.waitForURL((u) => u.pathname === `/event/new/${plus(today, 3)}`)
     checks++

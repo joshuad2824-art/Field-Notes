@@ -94,16 +94,20 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   useEffect(() => {
     if (routeBook && routeBook !== settings.themeNotebook) setSettings({ themeNotebook: routeBook })
   }, [routeBook, settings.themeNotebook])
+  /* The calendar keeps one colour of its own (Settings → Calendar color);
+     everywhere else the theme is the notebook's. */
+  const themeColor =
+    calendarView && settings.calendarColor ? settings.calendarColor : activeBook?.color
   useEffect(() => {
-    applyTheme(activeBook?.color)
+    applyTheme(themeColor)
     setEdgeColor(
       ['workshop', 'plans', 'plan'].includes(route.name)
         ? '#2A2622'
         : ['calendar', 'day'].includes(route.name)
-          ? coverColor(activeBook?.color)
+          ? coverColor(themeColor)
           : '#001011',
     )
-  }, [activeBook?.color, route.name])
+  }, [themeColor, route.name])
   useEffect(() => {
     setColors(false)
     setChooser(false)

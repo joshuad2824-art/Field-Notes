@@ -2,6 +2,14 @@
 
 Updated October 17, 2026: supplied puffin Home Screen icon.
 
+## December 1 — the calendar, after Timepage
+
+One colour for the calendar (Settings → Colors → Calendar color), wide Archivo
+headings, and Timepage's timeline rows: week numbers, today's circle, each day's
+weather, quieter past days, a chevron back to today, and scrolling back as well
+as forward. Branch `claude/timepage-calendar-pass`; merging to `main` publishes.
+Detail: `docs/2026-12-01 - Timepage Calendar Pass.md`.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in

@@ -76,3 +76,7 @@ import './styles/theology-reference.css'
 /* November 2026 daily-use pass. Last, so it is read after everything it
    adjusts. */
 import './styles/daily.css'
+
+/* December 2026: the calendar after Timepage — one colour, wide headings, the
+   timeline's rows. Last of all. */
+import './styles/timepage.css'

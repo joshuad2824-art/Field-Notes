@@ -22,6 +22,14 @@ The app itself is at the root: `src/`, `index.html`, `netlify.toml`. `npm run de
 
 ---
 
+## December 1 — the calendar, after Timepage
+
+From Joshua's screen recording of Timepage. Detail: `docs/2026-12-01 - Timepage Calendar Pass.md`.
+
+- **The calendar has one colour of its own** (`settings.calendarColor`, Timber teal by default, '' = follow the notebook), applied on calendar/day/event routes in `ApprovedFrame`. Event bars are the only saturated colour there.
+- **Calendar headings are Archivo Wide** (the variable cut, width axis) at 125% and weight 300; labels are its small spaced capitals. `src/styles/timepage.css`, loaded last.
+- **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Week numbers on Sunday dividers, today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today.
+
 ## November 11 — share, find in page, undo delete, search
 
 The review's second pass, Joshua asking for sharing first. Detail: `docs/2026-11-11 - Share, Find and Search.md`.

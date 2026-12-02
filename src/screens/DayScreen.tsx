@@ -1,13 +1,16 @@
 import { useWorkCalendar } from '../work-calendar/calendar'
 import { TitleChevron } from '../components/NotebookSwitcher'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eventOnDay } from '../lib/event-range'
 import { shiftDate } from '../lib/event-recurrence'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
 import { useAppleCalendar } from '../apple/calendar'
 import { livePages } from '../lib/db'
 import { isoDay, readableDay } from '../lib/format'
-import { dayOf } from '../lib/calendar'
+import { dayOf, dayWord, weekNumber } from '../lib/calendar'
+import { useWeather } from '../weather/store'
+import { WeatherGlyph } from '../components/WeatherGlyph'
+import { degrees } from '../weather/codes'
 import { navigate, to } from '../lib/router'
 import { useLive } from '../lib/useLive'
 import { PageRow } from '../components/PageRow'
@@ -19,38 +22,109 @@ import { useDismiss } from '../lib/dismiss'
 import { useMediaQuery } from '../lib/media'
 import { liveEvents } from '../lib/events'
 import { allSienaItems } from '../lib/siena-items'
+/* How far back the timeline reaches when it opens, before any scrolling. More
+   is added above as the top comes near, the way Timepage keeps going. */
+const BACK = 56
 export function DayScreen({ iso }: { iso: string; notebook: string }) {
   const [detail, setDetail] = useState(false),
     [selected, setSelected] = useState(iso),
-    [count, setCount] = useState(21),
+    [start, setStart] = useState(() => shiftDate(iso, -BACK)),
+    [count, setCount] = useState(BACK + 28),
     [monthLabel, setMonthLabel] = useState(iso),
-    rail = useRef<HTMLDivElement>(null)
+    [toToday, setToToday] = useState<'up' | 'down' | null>(null),
+    rail = useRef<HTMLDivElement>(null),
+    /* The day at the top of the rail and how far its top sits from the
+       rail's, kept so the view holds still while rows above it grow — events
+       arriving, earlier weeks added. Safari has no scroll anchoring of its
+       own, so this is the app's. */
+    anchor = useRef<{ day: string; off: number } | null>({ day: iso, off: 0 }),
+    settling = useRef(false)
+  const today = isoDay()
   const pages = useLive(livePages, [], []),
     localEvents = useLive(liveEvents, [], []),
     items = useLive(allSienaItems, [], []),
+    weather = useWeather(),
     family = useFamilyAgenda(),
-    apple = useAppleCalendar(iso, shiftDate(iso, count - 1)),
-    work = useWorkCalendar(iso, shiftDate(iso, count - 1))
-  const days = Array.from({ length: count }, (_, i) => shiftDate(iso, i)),
-    events = mergeCalendarEvents(localEvents, family, iso, days[days.length - 1], apple, work)
+    apple = useAppleCalendar(start, shiftDate(start, count - 1)),
+    work = useWorkCalendar(start, shiftDate(start, count - 1))
+  const days = Array.from({ length: count }, (_, i) => shiftDate(start, i)),
+    events = mergeCalendarEvents(localEvents, family, start, days[days.length - 1], apple, work)
+  const forecast = new Map((weather?.daily ?? []).map((d) => [d.date, d]))
   const reminders = (date: string) =>
     items.filter(
       (i) => i.type === 'reminder' && !i.completedAt && i.dueAt && isoDay(i.dueAt) === date,
     )
+  /* A new day in the address starts the rail again around that day. */
+  useEffect(() => {
+    setStart(shiftDate(iso, -BACK))
+    setCount(BACK + 28)
+    setSelected(iso)
+    anchor.current = { day: iso, off: 0 }
+  }, [iso])
+  const rowOf = (day: string) =>
+    rail.current?.querySelector<HTMLElement>(`[data-day="${day}"]`) ?? null
+  /* After every render: put the anchored day back where it was. */
+  useLayoutEffect(() => {
+    const el = rail.current,
+      a = anchor.current
+    if (!el || !a) return
+    const row = rowOf(a.day)
+    if (!row) return
+    const delta = row.getBoundingClientRect().top - el.getBoundingClientRect().top - a.off
+    if (Math.abs(delta) > 0.5) {
+      settling.current = true
+      el.scrollTop += delta
+    }
+  })
   useEffect(() => {
     const el = rail.current
     if (!el) return
-    const scroll = () => {
-      const top = el.getBoundingClientRect().top
-      const row = Array.from(el.querySelectorAll<HTMLElement>('[data-day]')).find(
-        (r) => r.getBoundingClientRect().bottom > top + 16,
-      )
-      if (row?.dataset.day) setMonthLabel(row.dataset.day)
-      if (el.scrollHeight - el.scrollTop - el.clientHeight < 200) setCount((n) => n + 14)
+    const look = () => {
+      const top = el.getBoundingClientRect().top,
+        bottom = el.getBoundingClientRect().bottom
+      const rows = Array.from(el.querySelectorAll<HTMLElement>('[data-day]'))
+      const first = rows.find((r) => r.getBoundingClientRect().bottom > top + 16)
+      if (first?.dataset.day) setMonthLabel(first.dataset.day)
+      const mark = rowOf(isoDay())
+      if (mark) {
+        const r = mark.getBoundingClientRect()
+        setToToday(r.bottom < top + 8 ? 'up' : r.top > bottom - 96 ? 'down' : null)
+      } else if (first?.dataset.day) {
+        setToToday(first.dataset.day > isoDay() ? 'up' : 'down')
+      }
+      return { top, first }
     }
-    el.addEventListener('scroll', scroll)
-    return () => el.removeEventListener('scroll', scroll)
+    const scroll = () => {
+      const { top, first } = look()
+      if (settling.current) {
+        settling.current = false
+        return
+      }
+      if (first?.dataset.day)
+        anchor.current = { day: first.dataset.day, off: first.getBoundingClientRect().top - top }
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 400) setCount((n) => n + 14)
+      if (el.scrollTop < 400) {
+        setStart((s) => shiftDate(s, -14))
+        setCount((n) => n + 14)
+      }
+    }
+    el.addEventListener('scroll', scroll, { passive: true })
+    const settle = window.setTimeout(look, 300)
+    return () => {
+      el.removeEventListener('scroll', scroll)
+      window.clearTimeout(settle)
+    }
   }, [])
+  const backToToday = () => {
+    const el = rail.current,
+      row = rowOf(isoDay())
+    if (el && row) {
+      el.scrollTo({
+        top: el.scrollTop + row.getBoundingClientRect().top - el.getBoundingClientRect().top,
+        behavior: 'smooth',
+      })
+    } else navigate(to.day(isoDay()))
+  }
   /* The pill's + adds on the day being looked at. */
   const choose = (day: string) => {
     setSelected(day)
@@ -64,10 +138,8 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     <div className="app agenda-app">
       <main className="agenda-layout">
         <div className="agenda-month-label">
-          {new Date(monthLabel + 'T12:00:00').toLocaleDateString([], {
-            year: 'numeric',
-            month: 'long',
-          })}
+          <span>{monthLabel.slice(0, 4)}</span>{' '}
+          {new Date(monthLabel + 'T12:00:00').toLocaleDateString([], { month: 'long' })}
         </div>
         <div className="agenda-days scroll" ref={rail}>
           {days.map((day) => {
@@ -77,8 +149,13 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
               <section
                 key={day}
                 data-day={day}
-                className={`agenda-day${!daily.length && !rs.length ? ' is-empty' : ''}`}
+                className={`agenda-day${!daily.length && !rs.length ? ' is-empty' : ''}${day === today ? ' is-today' : ''}${day < today ? ' is-past' : ''}${new Date(day + 'T12:00:00').getDay() === 0 ? ' week-start' : ''}`}
               >
+                {new Date(day + 'T12:00:00').getDay() === 0 ? (
+                  <span className="agenda-week" aria-label={`Week ${weekNumber(day)}`}>
+                    {weekNumber(day)}
+                  </span>
+                ) : null}
                 <div className="agenda-date">
                   <button
                     className={day === isoDay() ? 'today' : ''}
@@ -119,10 +196,32 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                     </button>
                   ) : null}
                 </div>
+                {forecast.get(day) ? (
+                  <div
+                    className="agenda-sky"
+                    role="img"
+                    aria-label={`High ${degrees(forecast.get(day)!.high)}`}
+                  >
+                    <WeatherGlyph code={forecast.get(day)!.code} isDay />
+                    <span>{degrees(forecast.get(day)!.high)}</span>
+                  </div>
+                ) : null}
               </section>
             )
           })}
         </div>
+        {toToday ? (
+          <button
+            className={`agenda-to-today ${toToday}`}
+            onClick={backToToday}
+            aria-label="Back to today"
+            title="Back to today"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 14.5 12 8.5l6 6" />
+            </svg>
+          </button>
+        ) : null}
         <aside className={`agenda-sheet scroll${detail ? ' is-open' : ''}`}>
           <header>
             <h1 id="desk-heading">
@@ -131,13 +230,15 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                 onClick={() => navigate(to.calendar(selected.slice(0, 7)))}
                 title={`Open ${date.toLocaleDateString([], { month: 'long', year: 'numeric' })}`}
               >
-                {date.toLocaleDateString([], { weekday: 'long' })}
+                {dayWord(selected, today)}
                 <TitleChevron />
               </button>
             </h1>
             <p>
-              {date.toLocaleDateString([], { day: 'numeric', month: 'long' })}
-              {selected === isoDay() ? ' · Today' : ''}
+              {selected === today || Math.abs(new Date(selected + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) <= 86400000
+                ? `${date.toLocaleDateString([], { weekday: 'long' })}, `
+                : ''}
+              {date.toLocaleDateString([], { day: 'numeric', month: 'long' })} · Week {weekNumber(selected)}
             </p>
           </header>
           <h2>Schedule</h2>

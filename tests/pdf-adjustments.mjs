@@ -71,7 +71,7 @@ try {
     await p.waitForURL(/\/day\//)
     // On a phone the heading is in the day sheet, which opens on a tapped day.
     if (!(await p.locator('.agenda-day-heading').isVisible()))
-      await p.locator('.agenda-date button').first().click()
+      await p.locator('.agenda-date button.today').click()
     await p.locator('.agenda-day-heading').click()
     await p.waitForURL(/\/calendar\//)
     await openAppMenu(p)

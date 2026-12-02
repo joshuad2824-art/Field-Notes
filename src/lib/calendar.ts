@@ -68,3 +68,26 @@ export function monthLabel(month: string): string {
 
 /* Sunday first, to match the strip this grew out of. */
 export const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+
+/* The week number as a North American calendar counts it, which is what
+   Timepage shows and what Joshua reads: weeks start on Sunday, and week 1 is
+   the week that holds January 1. December 1, 2026 is in week 49. */
+export function weekNumber(iso: string): number {
+  const day = new Date(iso + 'T12:00:00')
+  const jan1 = new Date(day.getFullYear(), 0, 1, 12)
+  const firstSunday = new Date(jan1)
+  firstSunday.setDate(jan1.getDate() - jan1.getDay())
+  return Math.floor(Math.round((day.getTime() - firstSunday.getTime()) / 86400000) / 7) + 1
+}
+
+/* "Today", "Tomorrow", "Yesterday", or the weekday — how a day is named at the
+   top of its own sheet. */
+export function dayWord(iso: string, today: string): string {
+  const diff = Math.round(
+    (new Date(iso + 'T12:00:00').getTime() - new Date(today + 'T12:00:00').getTime()) / 86400000,
+  )
+  if (diff === 0) return 'Today'
+  if (diff === 1) return 'Tomorrow'
+  if (diff === -1) return 'Yesterday'
+  return new Date(iso + 'T12:00:00').toLocaleDateString([], { weekday: 'long' })
+}

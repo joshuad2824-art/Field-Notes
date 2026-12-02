@@ -68,7 +68,7 @@ export async function forecast(
     current: 'temperature_2m,weather_code,is_day',
     daily: 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max',
     timezone: 'auto',
-    forecast_days: '7',
+    forecast_days: '14',
   })
   if (unit === 'F') query.set('temperature_unit', 'fahrenheit')
 
@@ -87,7 +87,7 @@ export async function forecast(
   if (temp === null || code === null) return null
 
   const daily: DailyForecast[] = []
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 16; i++) {
     const date = body.daily?.time?.[i]
     const dayCode = num(body.daily?.weather_code?.[i])
     const dayHigh = num(body.daily?.temperature_2m_max?.[i])

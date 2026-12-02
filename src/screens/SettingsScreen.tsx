@@ -1,6 +1,8 @@
 import { WorkCalendar } from '../components/WorkCalendar'
 import { WidgetPanel } from '../widgets/WidgetPanel'
 import { ColorTray, ColorsGlyph } from '../components/ColorTray'
+import { COLOR_NAMES } from '../lib/theme'
+import { COVER_COLORS } from '../lib/model'
 import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
 import { requestPersistence, storageEstimate } from '../lib/db'
@@ -286,6 +288,32 @@ export function SettingsScreen() {
               <ColorsGlyph />
               Choose a cover
             </button>
+            <h3 className="settings-subhead">Calendar color</h3>
+            <div className="calendar-swatches" role="radiogroup" aria-label="Calendar color">
+              <button
+                role="radio"
+                aria-checked={settings.calendarColor === ''}
+                className="calendar-swatch follow"
+                onClick={() => setSettings({ calendarColor: '' })}
+                title="Follow the notebook"
+              >
+                <span aria-hidden="true" />
+                <small>Follow notebook</small>
+              </button>
+              {COVER_COLORS.map((c, i) => (
+                <button
+                  key={c}
+                  role="radio"
+                  aria-checked={settings.calendarColor.toLowerCase() === c.toLowerCase()}
+                  className="calendar-swatch"
+                  onClick={() => setSettings({ calendarColor: c })}
+                  title={COLOR_NAMES[i]}
+                >
+                  <span aria-hidden="true" style={{ background: c }} />
+                  <small>{COLOR_NAMES[i]}</small>
+                </button>
+              ))}
+            </div>
           </section>
           <section id="settings-calendar" className="settings-card">
             <AppleCalendar />
