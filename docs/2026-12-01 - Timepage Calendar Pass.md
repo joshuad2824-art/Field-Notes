@@ -122,3 +122,42 @@ the iPad to work the same way.
 Not in this pass, and next if wanted: the month grid page's sidebar (the
 twelve months as a list), date numbers in the top-right corner with "Jan 1"
 on each month's first day, and as many events per cell as fit.
+
+---
+
+## Fourth pass (same night) — the phone, and tapping an event
+
+From Joshua's iPhone recordings of Timepage and Field Notes side by side. The
+gap was mostly the St. John feed: Timepage shows only personal calendars, so
+its days are lighter, and Field Notes' busy days were where it looked worst.
+
+- **Every event on a busy day is listed**, on the phone as everywhere else.
+  The fold to the first event and "5 more · a run of titles" is gone (the
+  `crowded` class and the `agenda-more` button with it). Rows grow, as
+  Timepage's do.
+- **The month opens on the right day.** It used to take the day at the very
+  top of the timeline, so with a sliver of November 30 above December 1 it
+  opened on November and said "Yesterday — nothing on the calendar". It opens
+  on today while today is on screen, otherwise on the day a third of the way
+  down (`focusDay` in `DayScreen`). The docked sidebar follows the same day.
+- **Shading in wider steps.** With every calendar counted: one or two events
+  light, three or four medium, five or more full — so a month of recurring
+  work meetings no longer reads as one solid shade. One calendar alone still
+  counts one, two, three or more.
+- **Swipe up or down on the month's days** to step a month, in the panel, the
+  docked sidebar and the phone's calendar screen (`onStep`, `touch-action:
+  pan-x` on the grid).
+- **A tapped read-only event raises its card** (`EventCard`, `lib/event-card.ts`),
+  as Timepage's does. Apple Calendar and St. John rows used to be plain text
+  and did nothing; Davis rows left the app. The card shows the calendar with
+  its colour, the title and time large and centred, the full date, the day's
+  weather when the forecast reaches it, the place (a tap opens Maps), the note,
+  the calendar again as "read only", and a countdown — "In 3 days", "2 hours
+  ago", "Now" (an event with a start and no end counts as an hour). Davis
+  events carry "Open in Davis at Home". A sheet from the foot on a phone, a
+  card in the middle wider; the scrim, the ×, Escape and any navigation close
+  it. Field Notes' own events still open their full page. The month grid's
+  chips for read-only events raise the card too, instead of jumping to the day.
+
+`tests/desk.mjs` fails waiting for an "At the desk." heading on this branch's
+base as well; it predates this work.

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useWorkCalendar } from '../work-calendar/calendar'
 import { mergeCalendarEvents, useFamilyAgenda, type CalendarEvent } from '../davis/calendar'
 import { useAppleCalendar } from '../apple/calendar'
@@ -33,11 +34,15 @@ export function useMonthEvents(month: string) {
   }
 }
 
-/* How full a day is, as Timepage shades it: nothing, one, two, three or
-   more. Only the calendars the filter lets through are counted. */
+/* How full a day is, as Timepage shades it, in three depths. With every
+   calendar counted the steps are wider — one or two, three or four, five or
+   more — because the St. John feed puts a meeting on nearly every weekday,
+   and a month where every day is the same shade says nothing. One calendar
+   alone counts one, two, three or more. */
 export function heatOf(events: CalendarEvent[], iso: string, filter: CalendarFilter): number {
   const n = events.filter((e) => eventOnDay(e, iso) && (filter === 'all' || sourceOf(e) === filter)).length
-  return Math.min(n, 3)
+  if (filter !== 'all') return Math.min(n, 3)
+  return n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : 3
 }
 
 interface Props {
@@ -46,6 +51,8 @@ interface Props {
   written: Set<string>
   selected?: string
   onPick: (iso: string) => void
+  /* A swipe up or down on the days steps a month, as Timepage's does. */
+  onStep?: (by: 1 | -1) => void
 }
 
 /* The month as Timepage draws it beside the timeline: each day a circle,
@@ -53,7 +60,8 @@ interface Props {
    calendar is picked and in the theme's when all are. Today is the white
    circle. A small dot under the number is Field Notes' own mark — something
    was written that day. */
-export function HeatMonth({ month, events, written, selected, onPick }: Props) {
+export function HeatMonth({ month, events, written, selected, onPick, onStep }: Props) {
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const filter = useCalendarFilter()
   const today = isoDay()
   const days = monthOf(month)
@@ -66,7 +74,20 @@ export function HeatMonth({ month, events, written, selected, onPick }: Props) {
           <span key={i}>{l}</span>
         ))}
       </div>
-      <div className="heat-grid">
+      <div
+        className={`heat-grid${onStep ? ' steps' : ''}`}
+        onTouchStart={(e) => {
+          if (onStep) swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        }}
+        onTouchEnd={(e) => {
+          const s = swipe.current
+          swipe.current = null
+          if (!s || !onStep) return
+          const dx = e.changedTouches[0].clientX - s.x,
+            dy = e.changedTouches[0].clientY - s.y
+          if (Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5) onStep(dy < 0 ? 1 : -1)
+        }}
+      >
         {visible.map((d) => {
           const heat = d.inMonth ? heatOf(events, d.iso, filter) : 0
           return (
@@ -83,7 +104,7 @@ export function HeatMonth({ month, events, written, selected, onPick }: Props) {
                 .join(' ')}
               data-heat={heat}
               onClick={() => onPick(d.iso)}
-              aria-label={`${d.iso}${heat ? `, ${heat === 3 ? 'three or more' : heat} event${heat > 1 ? 's' : ''}` : ''}`}
+              aria-label={`${d.iso}${heat ? `, ${['', 'light', 'busy', 'full'][heat]} day` : ''}`}
               aria-current={d.iso === today ? 'date' : undefined}
               aria-pressed={d.iso === selected}
             >

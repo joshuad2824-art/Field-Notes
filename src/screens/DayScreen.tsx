@@ -32,6 +32,10 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     [start, setStart] = useState(() => shiftDate(iso, -BACK)),
     [count, setCount] = useState(BACK + 28),
     [monthLabel, setMonthLabel] = useState(iso),
+    /* The day the month opens on: today while today is on screen, otherwise
+       the day a third of the way down — not the sliver of yesterday left at
+       the very top, which opened November with December 1 in view. */
+    [focusDay, setFocusDay] = useState(iso),
     [toToday, setToToday] = useState<'up' | 'down' | null>(null),
     [monthOpen, setMonthOpen] = useState(false),
     rail = useRef<HTMLDivElement>(null),
@@ -88,10 +92,17 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
       const first = rows.find((r) => r.getBoundingClientRect().bottom > top + 16)
       if (first?.dataset.day) setMonthLabel(first.dataset.day)
       const mark = rowOf(isoDay())
+      const probe = top + (bottom - top) / 3
+      const middle = rows.find((r) => r.getBoundingClientRect().bottom > probe)
       if (mark) {
         const r = mark.getBoundingClientRect()
+        const offscreen = r.bottom < top + 8 || r.top > bottom - 96
         setToToday(r.bottom < top + 8 ? 'up' : r.top > bottom - 96 ? 'down' : null)
-      } else if (first?.dataset.day) {
+        setFocusDay(!offscreen ? isoDay() : (middle?.dataset.day ?? iso))
+      } else {
+        if (middle?.dataset.day) setFocusDay(middle.dataset.day)
+      }
+      if (!mark && first?.dataset.day) {
         setToToday(first.dataset.day > isoDay() ? 'up' : 'down')
       }
       return { top, first }
@@ -161,7 +172,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
         <MonthPanel
           docked={docked}
           open={monthOpen}
-          around={monthLabel}
+          around={focusDay}
           onClose={() => setMonthOpen(false)}
           onGo={goTo}
         />
@@ -233,7 +244,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                   </button>
                 </div>
                 <div
-                  className={`agenda-band${daily.length + rs.length > 2 ? ' crowded' : ''}`}
+                  className="agenda-band"
                   /* On a wide screen a day's events stay together beside its
                      date: one column down, and a second only past four. */
                   style={{
@@ -256,19 +267,6 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                       <small>Reminder</small>
                     </button>
                   ))}
-                  {daily.length + rs.length > 2 ? (
-                    <button
-                      className="agenda-more"
-                      onClick={() => choose(day)}
-                    >
-                      <strong>{daily.length + rs.length - 1} more</strong>
-                      <span>
-                        {[...daily.map((e) => e.title), ...rs.map((i) => i.title ?? i.body)]
-                          .slice(1)
-                          .join(' · ')}
-                      </span>
-                    </button>
-                  ) : null}
                 </div>
                 {forecast.get(day) ? (
                   <div
