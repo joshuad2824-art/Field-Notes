@@ -47,7 +47,9 @@ export function BoardWeather({ compact = false }: { compact?: boolean }) {
       <WeatherGlyph code={reading.code} isDay={reading.isDay} />
       <strong>{degrees(reading.temp)}</strong>
       <small>
-        {place?.label ?? 'Weather'} · {conditionWord(reading.code)}
+        {/* The town, not the whole address: "Tulsa", not "Tulsa, Oklahoma,
+            United States", which wrapped the line on a desk. */}
+        {place?.label?.split(',')[0] ?? 'Weather'} · {conditionWord(reading.code)}
       </small>
       <span className="weather-phone-range">
         H {degrees(reading.high)} · L {degrees(reading.low)}

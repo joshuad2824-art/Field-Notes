@@ -31,6 +31,11 @@ day's full weather, Remember, Written. Swipe left and right for the next and
 previous day; ← or Escape closes. The month panel's ‹ › arrows are gone.
 Branch `claude/timepage-day-view`; `tests/day-page.mjs`.
 
+Sixth pass, the first room of the restyle: Today wears the calendar's colour —
+one hue at a few depths, the date the one light tile, Siena's note still cream
+— with headings and labels in the wide Archivo. `src/styles/today.css`. Branch
+`claude/timepage-today-board`. Next rooms: notebooks and pages, then the rest.
+
 ## November 11 — share, find in page, undo delete, search
 
 ⋯ → Share (readable text and pictures through the iOS share sheet), find in

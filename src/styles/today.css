@@ -1,0 +1,294 @@
+/* ── December 2026: Today, after Timepage ──────────────────────────────────
+   The first room of the restyle (Joshua, December 1: headings and labels in
+   the calendar's wide Archivo; the tiles in one colour, like the calendar;
+   room by room). Today wears the calendar's colour (ApprovedFrame) and stands
+   on its darkest depth, the way the timeline stands on its gutter.
+
+   What keeps its own colour: each event's bar, each notebook's spine, and the
+   cream paper of Siena's note. Everything else is one hue at a few depths:
+
+     ground     --tp-gutter      the board behind the tiles
+     raised     --th-raised      Quick note, Theology
+     wash       --th-wash        the month, the reminders
+     base       --th-base        the weather, the notebooks
+     band       --tp-band-alt    the day, with the gutter as its spine
+     soft       --th-soft        the date — the one light tile, ink in --th-deep
+
+   Loaded last; the board's placement (home-board.css, home-approved.css,
+   daily.css) is untouched. */
+
+.redesign-application .board-app,
+.redesign-application .board-screen {
+  background: var(--tp-gutter);
+}
+
+/* ── headings and labels ── */
+
+.redesign-application .board-screen .room-heading {
+  font: 400 13px var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.22em;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen :is(.board-tile-label h2, .board-coming > h2, .board-day .day-content h2) {
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen :is(.board-tile-label h2, .board-coming > h2) a {
+  color: inherit;
+}
+/* Siena's paper keeps its label legible on cream. */
+.redesign-application .board-screen .board-siena .board-tile-label h2 {
+  color: var(--cream-quiet-ink, #6f6c66);
+}
+
+/* ── the tiles, one colour ── */
+
+.redesign-application .board-screen .today-board > :is(.board-tile, .board-links) {
+  box-shadow: none;
+}
+.redesign-application .board-screen .today-board > .board-date,
+.redesign-application .board-screen .today-board > .board-date:hover {
+  background: var(--th-soft);
+  color: var(--th-deep) !important;
+}
+.redesign-application .board-screen .today-board > .board-date:hover {
+  background: color-mix(in srgb, var(--th-soft) 90%, var(--th-wash));
+}
+.redesign-application .board-screen .board-date:focus-visible {
+  outline-color: var(--th-deep);
+}
+.redesign-application .board-screen .board-date :is(strong, span) {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  color: inherit;
+}
+.redesign-application .board-screen .board-date strong {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.redesign-application .board-screen .board-date span {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.redesign-application .board-screen .today-board > .board-weather-tile {
+  background: var(--th-raised);
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .quick-note-open,
+.redesign-application .board-screen .quick-note-open:focus-visible {
+  background: transparent;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .quick-note-open:hover {
+  background: color-mix(in srgb, var(--th-raised) 88%, #fff);
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .quick-note-open strong,
+.redesign-application .board-screen .quick-note-open strong span {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.redesign-application .board-screen .quick-note-open strong span {
+  font-weight: 300;
+}
+
+/* The day: a band like the timeline's, its date up a darker spine. */
+.redesign-application .board-screen .today-board > .board-day {
+  background: var(--tp-band-alt);
+}
+.redesign-application .board-screen .board-day .day-spine {
+  background: color-mix(in srgb, var(--th-deep) 70%, #000);
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen .board-day .day-spine span {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.redesign-application .board-screen .board-day .day-spine b {
+  font-weight: 600;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .board-day .board-upcoming-row > a {
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen .board-day .day-content > section.has-more::after {
+  background: linear-gradient(transparent, var(--tp-band-alt));
+}
+
+/* The month: the calendar's heading, and today a filled circle. */
+.redesign-application .board-screen .today-board > .board-month {
+  background: var(--th-wash);
+}
+.redesign-application .board-screen .board-month h2,
+.redesign-application .board-screen .board-month h2 span {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .board-month h2 span {
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen .board-month .cal-letter {
+  font: 600 10px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.1em;
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen .board-month .cal-day-n {
+  font-family: var(--font-ui);
+}
+.redesign-application .board-screen .board-month .cal-day.today .cal-day-n {
+  background: var(--tp-ink);
+  color: var(--th-deep);
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* The weather. */
+.redesign-application .board-screen .today-board > .board-weather-card {
+  background: var(--th-base);
+}
+.redesign-application .board-screen .board-weather-card .board-weather > strong {
+  font-family: var(--tp-head);
+  font-stretch: 125%;
+  font-weight: 200;
+  letter-spacing: 0;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .board-weather-card :is(.board-weather small, .weather-phone-range, .weather-inset-line) {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  color: var(--tp-quiet);
+}
+.redesign-application .board-screen .board-weather-card .board-weather small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.redesign-application .board-screen .board-weather-card .weather-phone-range {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.redesign-application .board-screen .board-forecast strong {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  font-weight: 400;
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .board-forecast small {
+  font: 600 9.5px var(--tp-head);
+  font-stretch: 120%;
+  letter-spacing: 0.14em;
+  color: var(--tp-quiet);
+}
+
+/* Reminders. */
+.redesign-application .board-screen .today-board > .board-coming {
+  background: var(--th-wash);
+}
+.redesign-application .board-screen .board-coming.has-more::after {
+  background: linear-gradient(transparent, var(--th-wash));
+}
+
+/* Notebooks and Theology. */
+.redesign-application .board-screen .board-links > .board-shelf {
+  background: var(--th-base);
+}
+.redesign-application .board-screen .board-links > .board-theology {
+  background: var(--th-raised);
+  color: var(--tp-ink);
+}
+.redesign-application .board-screen .board-links > .board-theology:hover {
+  background: color-mix(in srgb, var(--th-raised) 88%, #fff);
+}
+.redesign-application .board-screen .board-theology h2 {
+  font: 400 18px var(--tp-head);
+  font-stretch: 125%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The day's range under the temperature. */
+.redesign-application .board-screen .board-weather-card .weather-inset-line :is(strong, span) {
+  font-family: var(--tp-head);
+  font-stretch: 115%;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--tp-quiet);
+}
+
+/* The wide face takes a quarter more room than Oswald did: the narrow
+   places give some back. */
+.redesign-application .board-screen .board-month h2 {
+  font-size: clamp(20px, 6vw, 30px);
+  white-space: nowrap;
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  .redesign-application .board-screen .board-month h2 {
+    font-size: 21px;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .redesign-application .board-screen .board-month h2 {
+    font-size: 28px;
+  }
+}
+.redesign-application .board-screen .board-day .day-spine span {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+@media (min-width: 1200px) {
+  .redesign-application .board-screen .quick-note-open strong {
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .redesign-application .board-screen .board-month h2 {
+    font-size: 23px;
+  }
+  .redesign-application .board-screen .board-day .day-spine span {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+  .redesign-application .board-screen .board-theology h2 {
+    font-size: 14px;
+    letter-spacing: 0.12em;
+  }
+  .redesign-application .board-screen .board-date strong {
+    font-size: 26px;
+  }
+  .redesign-application .board-screen .board-date span {
+    font-size: 13px;
+  }
+}
+/* A quiet day lays its date flat across the tile; it has a line, not a spine. */
+.redesign-application .board-screen .board-day.is-quiet .day-spine span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.redesign-application .board-screen .board-day.is-quiet .day-spine {
+  background: transparent;
+}

@@ -11,7 +11,7 @@ import { isoDay } from '../lib/format'
 import { JOURNAL_NOTEBOOK } from '../lib/model'
 import { useLive } from '../lib/useLive'
 import { closeTop, useDismiss } from '../lib/dismiss'
-import { applyTheme, coverColor } from '../lib/theme'
+import { applyTheme, coverColor, gutterOf } from '../lib/theme'
 import { EventCard } from './EventCard'
 import { closeEventCard } from '../lib/event-card'
 import { AskSiena } from './AskSiena'
@@ -96,10 +96,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   useEffect(() => {
     if (routeBook && routeBook !== settings.themeNotebook) setSettings({ themeNotebook: routeBook })
   }, [routeBook, settings.themeNotebook])
-  /* The calendar keeps one colour of its own (Settings → Calendar color);
+  /* The calendar keeps one colour of its own (Settings → Calendar color), and
+     Today wears it too (December 2026, the first room of the restyle);
      everywhere else the theme is the notebook's. */
   const themeColor =
-    calendarView && settings.calendarColor ? settings.calendarColor : activeBook?.color
+    (calendarView || home) && settings.calendarColor ? settings.calendarColor : activeBook?.color
   useEffect(() => {
     applyTheme(themeColor)
     setEdgeColor(
@@ -107,9 +108,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         ? '#2A2622'
         : ['calendar', 'day'].includes(route.name)
           ? coverColor(themeColor)
-          : '#001011',
+          : home
+            ? gutterOf(themeColor)
+            : '#001011',
     )
-  }, [themeColor, route.name])
+  }, [themeColor, route.name, home])
   useEffect(() => {
     setColors(false)
     closeEventCard()
