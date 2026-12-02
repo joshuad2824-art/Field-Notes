@@ -24,12 +24,8 @@
 
 /* ── headings and labels ── */
 
-.redesign-application .board-screen .room-heading {
-  font: 400 13px var(--tp-head);
-  font-stretch: 125%;
-  letter-spacing: 0.22em;
-  color: var(--tp-ink);
-}
+/* The room heading (FIELD NOTES here) is shared by every room and set once,
+   in notebooks.css, so all of them stay one heading. */
 .redesign-application .board-screen :is(.board-tile-label h2, .board-coming > h2, .board-day .day-content h2) {
   font: 600 10px var(--tp-head);
   font-stretch: 120%;
