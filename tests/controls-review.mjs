@@ -272,8 +272,8 @@ try {
       // With the sidebar folded the list head is the switcher.
       // October 13, third pass: one fold mark steps 3 → 2 → 1 → 3.
       await visit('/n/church')
-      await page.getByRole('button', { name: 'Fold the notebooks' }).click()
-      ok(!(await page.locator('.board-sidebar').isVisible().catch(() => false)), `${width}: the fold mark folds the notebooks first`)
+      await page.getByRole('button', { name: 'Fold the month' }).click()
+      ok(!(await page.locator('.board-sidebar').isVisible().catch(() => false)), `${width}: the fold mark folds the month first`)
       ok(await page.locator('.listcol').isVisible(), `${width}: and keeps the list`)
       await page.getByRole('button', { name: /switch notebook/ }).click()
       await page.getByRole('menuitemradio', { name: 'The Hearth' }).click()
@@ -281,7 +281,7 @@ try {
       checks++
       await page.getByRole('button', { name: 'Fold the list' }).click()
       ok(!(await page.locator('.listcol').isVisible().catch(() => false)), `${width}: then the list`)
-      await page.getByRole('button', { name: 'Show the notebooks and the list' }).click()
+      await page.getByRole('button', { name: 'Show the month and the list' }).click()
       ok(await page.locator('.board-sidebar').isVisible(), `${width}: then brings both back`)
       eq(await page.locator('.sidebar-tab:visible').count(), 0, `${width}: the list head's ‹ › retired`)
       await page.keyboard.press('ControlOrMeta+\\')

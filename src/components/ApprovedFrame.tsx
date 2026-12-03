@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMediaQuery } from '../lib/media'
-import { useAllNotebooks, isReserved, firstNotebookId, notebookOf, isWorkshopNotebook } from '../lib/notebooks'
+import { firstNotebookId, notebookOf, isWorkshopNotebook } from '../lib/notebooks'
 import { setSettings, useSettings } from '../lib/settings'
 import { navigate, parentOf, to, up, useRoute, type Route } from '../lib/router'
 import { showCalendarMonth, selectCalendarDate, useCalendarView } from '../lib/calendar-view'
@@ -18,6 +18,7 @@ import { AskSiena } from './AskSiena'
 import { Icon } from './Icon'
 import { NotebookManager } from './NotebookManager'
 import { ShelfMenu } from './NotebookSwitcher'
+import { MonthPanel } from './MonthPanel'
 import { QuickNote } from './QuickNote'
 import { RouteLink } from './DeskHeader'
 import { setEdgeColor } from '../lib/themecolor'
@@ -55,8 +56,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     settings = useSettings(),
     keyboard = useKeyboardOpen(),
     route = useRoute(),
-    calendar = useCalendarView(),
-    books = useAllNotebooks()
+    calendar = useCalendarView()
   const [asking, setAsking] = useState(false),
     [manage, setManage] = useState<{ focus?: string } | null>(null),
     [colors, setColors] = useState(false),
@@ -493,32 +493,20 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
           Skip to content
         </a>
         {desktop && notebookView && settings.rail ? (
-          <aside className="board-sidebar" aria-label="Notebooks">
-            <h1>{notebookOf(shownBook)?.name ?? 'Notebooks'}</h1>
-            <nav>
-              {books.map((book) => (
-                <RouteLink
-                  key={book.id}
-                  href={to.notebookHome(book.id)}
-                  className={book.id === routeBook ? 'active' : ''}
-                  onClick={() => {
-                    if (!isReserved(book.id)) setSettings({ notebook: book.id })
-                  }}
-                >
-                  <i style={{ backgroundColor: coverColor(book.color) }} />
-                  <span>{book.name}</span>
-                </RouteLink>
-              ))}
-              <button
-                className="board-sidebar-add"
-                aria-label="Add a notebook"
-                title="Add a notebook"
-                onClick={() => setManage({})}
-              >
-                <Icon name="add" />
-              </button>
-            </nav>
-          </aside>
+          /* December 3: the notebooks' left column is the calendar's docked
+             month (Joshua). The notebook's name at the head of its list is
+             the switcher, so the column no longer has to be one. A day opens
+             the calendar on that day; the two views open the calendar. */
+          <div className="board-sidebar notebook-month">
+            <MonthPanel
+              docked
+              away
+              open
+              around={isoDay()}
+              onClose={() => {}}
+              onGo={(day) => navigate(to.day(day))}
+            />
+          </div>
         ) : null}
         <div className="approved-content">{children}</div>
         <EventCard />

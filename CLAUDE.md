@@ -22,6 +22,14 @@ The app itself is at the root: `src/`, `index.html`, `netlify.toml`. `npm run de
 
 ---
 
+## December 3 — the month beside a notebook
+
+Joshua, from his desk: in a notebook with all three columns open, the far-left column showed the notebooks — a second switcher, since the notebook's name at the head of its list already is one.
+
+- **On a desk (≥1200) the notebooks' left column is the calendar's docked month** — the same `MonthPanel` the agenda docks (two views, the year, twelve month chips, the shaded month, the calendar dots), drawn by `ApprovedFrame` in a `.board-sidebar.notebook-month` column on the notebook's gutter. It is `away`: neither view is pressed, the Timeline mark opens the agenda on today, the grid mark opens the month, and a day opens the agenda on that day. Styles: the December 3 block at the foot of `timepage.css`. (`.board-month` was taken — it is Today's month tile.)
+- **The list head is always the switcher on a desk**, not only once the column is folded (`railShown` is now only the in-Shell rail). Journal and + are in it, below the rule.
+- **The fold mark names the month**: Fold the month · Fold the list · Show the month and the list. Same 3 → 2 → 1 → 3 cycle, same ⌘\\. This amends decision 13's "on a desk it appears once the sidebar is folded".
+
 ## December 1 — the calendar, after Timepage
 
 From Joshua's screen recording of Timepage. Detail: `docs/2026-12-01 - Timepage Calendar Pass.md`.

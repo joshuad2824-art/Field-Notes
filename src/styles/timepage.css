@@ -1383,3 +1383,44 @@
   outline: 2px solid var(--th-soft, #f6f3ec);
   outline-offset: 2px;
 }
+
+/* ── December 3: the month in a notebook's left column ───────────────────
+   Joshua: on a desk, the column beside a notebook's list is the calendar's
+   docked month rather than a list of notebooks — the notebook's name at the
+   head of the list already switches notebooks. Same panel, same parts (the
+   two views, the year, the twelve months, the shaded month, the calendar
+   dots); it sits in the column instead of over it, on the notebook's gutter. */
+.redesign-application .board-sidebar.notebook-month {
+  padding: 0;
+  overflow: hidden;
+}
+.redesign-application .board-sidebar.notebook-month .month-panel {
+  position: static;
+  flex: 1;
+  width: auto;
+  min-height: 0;
+  transform: none;
+  transition: none;
+  padding: calc(18px + var(--safe-top)) 18px var(--pill-lane);
+  gap: 14px;
+  background: none;
+}
+/* The shelf's own `nav` and its rows (redesign.css) are not the month's. */
+.redesign-application .board-sidebar.notebook-month nav.month-panel-views {
+  flex-direction: row;
+  gap: 4px;
+  overflow: visible;
+}
+.redesign-application .board-sidebar.notebook-month nav.month-panel-views button {
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--tp-quiet);
+}
+.redesign-application .board-sidebar.notebook-month nav.month-panel-views button:hover {
+  color: var(--tp-ink);
+}

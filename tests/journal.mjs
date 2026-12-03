@@ -199,8 +199,11 @@ const notebookIds = () =>
     journal?.updated === 0,
     String(journal?.updated),
   )
-  ok('Journal is on the notebook sidebar',await view.locator(".board-sidebar [href='/n/journal']").count()===1)
-  await view.getByRole('button',{name:'Add a notebook',exact:true}).click()
+  /* December 3: the desk's left column is the month; the list head's name is
+     the switcher, and Journal sits in it below the rule. */
+  await view.getByRole('button', { name: /switch notebook/ }).first().click()
+  ok('Journal is in the notebook switcher', (await view.getByRole('menuitemradio', { name: 'Journal' }).count()) === 1)
+  await view.getByRole('menuitem', { name: 'Add a notebook', exact: true }).click()
   await view.waitForTimeout(300)
   ok(
     'and the manager does not offer to rename, recolour or delete it',
@@ -295,7 +298,8 @@ const journalPages = () =>
   await view.reload({ waitUntil: 'domcontentloaded' })
   await view.waitForTimeout(1200)
 
-  await view.locator(".board-sidebar [href='/n/journal']").click()
+  await view.getByRole('button', { name: /switch notebook/ }).first().click()
+  await view.getByRole('menuitemradio', { name: 'Journal' }).click()
   await view.waitForTimeout(400)
   /* October 13: creating moved from the list foot to the pill's +, which is
      still the journal's own button — Review last week, never New page. */
@@ -326,7 +330,8 @@ const journalPages = () =>
   /* Again. The whole point of keying on notebook plus entryDate. */
   await view.goto(BASE + '/n/field-notes', { waitUntil: 'domcontentloaded' })
   await view.waitForTimeout(1000)
-  await view.locator(".board-sidebar [href='/n/journal']").click()
+  await view.getByRole('button', { name: /switch notebook/ }).first().click()
+  await view.getByRole('menuitemradio', { name: 'Journal' }).click()
   await view.waitForTimeout(400)
   await view.locator('.floating-nav .pill-add').click()
   await view.waitForTimeout(1400)

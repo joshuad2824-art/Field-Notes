@@ -13,11 +13,11 @@ import { Rail } from './Rail'
 /* What a press of the fold mark will do, named by the step it takes. */
 const foldLabel = (from: 1 | 2 | 3, to: 1 | 2 | 3) =>
   to === 3
-    ? 'Show the notebooks and the list'
+    ? 'Show the month and the list'
     : to === 2 && from === 1
       ? 'Show the list'
       : to === 2
-        ? 'Fold the notebooks'
+        ? 'Fold the month'
         : 'Fold the list'
 
 /* The fold mark draws the desk as it stands: a frame with a line for each
@@ -168,7 +168,9 @@ export function Shell({
           notebook={notebook}
           activeId={activeId}
           compact={compact}
-          railShown={railDocked || (externalRail && docked && settings.rail)}
+          /* The desk's left column is the month now (December 3), not the
+             shelf, so the list head is always the switcher there. */
+          railShown={railDocked}
           onToggleRail={() =>
             docked ? setSettings({ rail: !settings.rail }) : setRailDrawer(true)
           }

@@ -27,6 +27,9 @@ interface Props {
   onOpen?: (iso: string) => void
   /* Kept beside the timeline rather than slid in (Timepage on a desk). */
   docked?: boolean
+  /* Standing outside the calendar — the notebooks' left column on a desk
+     (December 3). Neither view is the one on screen, so both are ways in. */
+  away?: boolean
 }
 
 /* The month beside the timeline — what Timepage shows when the timeline is
@@ -37,7 +40,7 @@ interface Props {
    Docked, it is Timepage's desk sidebar instead: the two views, the year, the
    twelve months, the shaded month and the calendar dots. A day is one tap
    there, because the day sheet already shows the day. */
-export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false }: Props) {
+export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false, away = false }: Props) {
   const [month, setMonth] = useState(around.slice(0, 7)),
     [picked, setPicked] = useState(isoDay())
   const { events, written } = useMonthEvents(month)
@@ -87,7 +90,13 @@ export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false
       {docked ? (
         <>
           <nav className="month-panel-views" aria-label="Calendar view">
-            <button aria-label="Timeline" title="Timeline" aria-pressed="true" className="is-on">
+            <button
+              aria-label="Timeline"
+              title="Timeline"
+              aria-pressed={!away}
+              className={away ? '' : 'is-on'}
+              onClick={away ? () => navigate(to.day(today)) : undefined}
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
                 <path d="M9.5 4.5v15" />
