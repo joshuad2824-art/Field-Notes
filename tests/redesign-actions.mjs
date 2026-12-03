@@ -79,10 +79,10 @@ try {
       await page.reload()
       await page.locator('.leaf[data-stock=paper]').waitFor()
       /* One fold mark steps 3 → 2 → 1 → 3 (October 13, third pass). */
-      await page.getByRole('button', { name: 'Fold the notebooks', exact: true }).click()
+      await page.getByRole('button', { name: 'Fold the month', exact: true }).click()
       assert.ok(!(await page.locator('.board-sidebar').isVisible()))
       await page.getByRole('button', { name: 'Fold the list', exact: true }).click()
-      await page.getByRole('button', { name: 'Show the notebooks and the list', exact: true }).click()
+      await page.getByRole('button', { name: 'Show the month and the list', exact: true }).click()
       assert.ok(await page.locator('.board-sidebar').isVisible())
     }
     await visit('/from-siena')

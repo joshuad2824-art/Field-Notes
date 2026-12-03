@@ -5933,8 +5933,9 @@ body,
   justify-content: center;
   color: #9cb1b2;
 }
-/* On a desk the docked sidebar is the switcher; the list's head offers it
-   only once the sidebar is folded away. */
+/* On a desk the list's head is the switcher. The docked sidebar used to be,
+   and the head offered it only once that was folded; since December 3 the
+   sidebar is the month, so the head always does. */
 @media (min-width: 1200px) {
   .redesign-application .listcol:not(.rail-shown) .list-head-row > .notebook-switcher {
     display: block;
