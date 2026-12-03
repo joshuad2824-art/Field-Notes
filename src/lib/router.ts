@@ -63,7 +63,24 @@ function remember(path: string) {
   if (!SHEETS.has(name) && !PASSING.has(name)) lastRoom = path
 }
 
+/* A day opened from a notebook — its month column, December 3 — goes back
+   to that notebook, not up to the month (Joshua, December 3). The origin
+   holds while you stay among the day and its events, and lets go once you
+   go anywhere else. A day opened from inside the calendar keeps its month. */
+const OPENS_DAYS = new Set(['notebook', 'notebook-desk', 'page', 'review'])
+const AMONG_DAYS = new Set(['day', 'event', 'event-new'])
+let here = location.pathname
+let dayFrom: string | null = null
+function follow(path: string) {
+  const from = parse(here).name,
+    next = parse(path).name
+  if (next === 'day' && OPENS_DAYS.has(from)) dayFrom = here
+  else if (!AMONG_DAYS.has(next)) dayFrom = null
+  here = path
+}
+
 function emit() {
+  follow(location.pathname)
   remember(location.pathname)
   for (const fn of listeners) fn()
 }
@@ -125,7 +142,7 @@ export function parentOf(route: Route, ctx: UpContext = {}): string | null {
     case 'devotional':
       return to.theology()
     case 'day':
-      return to.calendar(route.iso.slice(0, 7))
+      return dayFrom ?? to.calendar(route.iso.slice(0, 7))
     case 'calendar':
       return to.overview()
     case 'event': {

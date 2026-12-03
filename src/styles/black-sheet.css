@@ -1,0 +1,74 @@
+/* ── December 3: one black sheet ─────────────────────────────────────────
+   Joshua, from a recording of his desk: clicking into an empty notebook to
+   start a page changed how the right side looked — a card in the notebook's
+   colour, floating on the desk, gave way to a different card on a different
+   ground. He asked for no change at all: the whole note section a plain
+   black sheet, reading or writing, with no card, no shadow and no dot grid.
+
+   So the desk, the empty leaf and the open leaf are one surface. The night
+   stock is black; a page given the paper stock stays cream, flat and
+   gridless, because that is a choice made on the page itself. The Workshop
+   keeps its wood (`.workshop-room`). Loaded last, after rooms.css. */
+
+/* The sheet: the desk behind the leaf, edge to edge beside the list. */
+.redesign-application:not(.workshop-room) .shell > .desk {
+  background: #000;
+}
+/* Where the leaf used to be inset as a card, it now meets the list and the
+   top of the screen; only the pill's lane is kept clear below it. */
+@media (min-width: 1120px) {
+  .redesign-application:not(.workshop-room) .shell > .desk {
+    padding: 0 0 var(--pill-lane, 96px);
+  }
+}
+.redesign-application:not(.workshop-room) [data-stock='night'] {
+  --surface-page: #000;
+  --leaf-bg: #000;
+}
+
+/* No dot grid, on either stock, on the leaf or the Settings specimen. */
+.redesign-application [data-stock] {
+  --grid-dot: transparent;
+}
+.redesign-application .leaf .editor .cm-content,
+.redesign-application .specimen-leaf {
+  background-image: none;
+}
+
+/* The open leaf: no card. It stays flat when it takes the caret, too —
+   the amber ring on focus was part of the shift. */
+.redesign-application:not(.workshop-room) .leaf,
+.redesign-application:not(.workshop-room) .leaf:focus-within {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The empty leaf: the same sheet, waiting. */
+.redesign-application .desk.notebook-empty .empty-leaf,
+.redesign-application .desk.notebook-empty .empty-leaf[data-stock] {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+}
+.redesign-application .desk.notebook-empty .empty-leaf[data-stock='night'] {
+  background-color: #000;
+}
+
+/* The fold mark stays where it will be once the page opens: in the leaf's
+   tool row, 60px in and 4px down, rather than tucked into the corner. */
+@media (min-width: 1120px) {
+  .redesign-application .desk.notebook-empty .desk-marks {
+    top: 4px;
+    left: 60px;
+    z-index: 1;
+  }
+}
+
+/* On a phone and a tablet a night page takes the strip behind the clock
+   with it (decision 11), so the screen is one black top to bottom. */
+@media (max-width: 1119px) {
+  .redesign-application:not(.workshop-room) .statusband[data-stock='night'] {
+    background: #000;
+  }
+}

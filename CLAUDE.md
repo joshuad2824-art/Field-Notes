@@ -22,6 +22,13 @@ The app itself is at the root: `src/`, `index.html`, `netlify.toml`. `npm run de
 
 ---
 
+## December 3 (later) — one black sheet, and back to the notebook
+
+From Joshua's recording of his desk.
+
+- **The note section is one black sheet.** Clicking into an empty notebook used to change the right side: a card in the notebook's colour, floating on the desk, gave way to a different card on a different ground. Now the desk, the empty leaf and the open leaf are one surface: black, square, no shadow, **no dot grid**, and the same box whether a page is open or not. The fold mark sits where the open page's tool row puts it, so nothing moves. The night stock is black; a page set to paper stays cream, flat and gridless. The Workshop keeps its wood. `src/styles/black-sheet.css`, loaded last. This retires the dot grid (the 28px pitch still sets the line box; only the dots are gone) and the floating-card desk of decision 16.
+- **A day opened from a notebook goes back to the notebook.** `parentOf('day')` was always its month. Now a day reached from a notebook, a page or the St. John desk remembers where it came from (`dayFrom` in `src/lib/router.ts`), and ← returns there. That holds while you move between the day and its events, and lets go once you go anywhere else. A day reached inside the calendar still goes up to its month. `tests/black-sheet.mjs`.
+
 ## December 3 — the month beside a notebook
 
 Joshua, from his desk: in a notebook with all three columns open, the far-left column showed the notebooks — a second switcher, since the notebook's name at the head of its list already is one.
