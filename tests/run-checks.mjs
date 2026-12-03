@@ -51,6 +51,7 @@ const names = [
   'pill-scroll',
   'no-scrollbars',
   'black-sheet',
+  'agenda-month',
   'daily-use',
   'ipad-board',
   'live-sync',

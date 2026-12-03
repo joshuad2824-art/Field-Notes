@@ -54,22 +54,9 @@
 .redesign-application .agenda-day:nth-child(even) .agenda-band {
   background: var(--tp-band-alt);
 }
-/* The divider a new week starts under, and its number in the gutter. */
+/* The divider a new week starts under. */
 .redesign-application .agenda-day.week-start .agenda-band {
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--th-soft) 16%, transparent);
-}
-.redesign-application .agenda-week {
-  position: absolute;
-  top: 0;
-  left: 6px;
-  transform: translateY(-50%);
-  font: 400 10px/1 var(--tp-head);
-  font-stretch: 110%;
-  letter-spacing: 0.06em;
-  color: var(--tp-quiet);
-  opacity: 0.8;
-  pointer-events: none;
-  z-index: 1;
 }
 
 /* The date: the weekday in small spaced capitals over the number; today's
@@ -349,9 +336,6 @@
   }
   .redesign-application .month-selected h2 {
     font-size: 19px;
-  }
-  .redesign-application .agenda-week {
-    left: 4px;
   }
 }
 .redesign-application .month-overflow,
@@ -1427,4 +1411,55 @@
 }
 .redesign-application .board-sidebar.notebook-month nav.month-panel-views button:hover {
   color: var(--tp-ink);
+}
+
+/* ── December 3 — the agenda's month, wider ────────────────────────────────
+   From Joshua's mock of the agenda on his desk: the week number is gone from
+   the gutter, and the room it and the date's own padding held goes to the
+   month instead. The date column shrinks to the date itself, the month grows
+   by the same amount, so the events stay exactly where they were. The
+   notebook's docked month (.notebook-month) keeps its own size. */
+@media (min-width: 1000px) {
+  .redesign-application .agenda-layout.is-docked .agenda-date {
+    flex-basis: 60px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .redesign-application .agenda-layout.is-docked {
+    --dock-w: 254px;
+  }
+}
+@media (min-width: 1200px) {
+  .redesign-application .agenda-layout.is-docked {
+    --dock-w: 312px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel-year > span:first-child {
+    font-size: 38px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel-chips {
+    gap: 8px 2px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel-chips button {
+    min-height: 36px;
+    font-size: 12.5px;
+    border-radius: 7px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel-name {
+    margin-top: 14px;
+    font-size: 28px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel .heat-day {
+    min-height: 44px;
+  }
+  .redesign-application .agenda-layout.is-docked .month-panel .heat-day span {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
 }
