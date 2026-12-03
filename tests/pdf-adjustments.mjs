@@ -69,9 +69,15 @@ try {
     assert.equal(await p.locator('.floating-nav').count(), 1)
     await p.getByRole('button', { name: /open the day agenda/ }).click()
     await p.waitForURL(/\/day\//)
-    // On a phone the heading is in the day sheet, which opens on a tapped day.
-    if (!(await p.locator('.agenda-day-heading').isVisible()))
-      await p.locator('.agenda-date button.today').click()
+    /* On a phone the heading is on the day's own page, which a date opens
+       (December 1). Open the day the route names, found by its data-day:
+       the wall clock's today is only on the timeline when the route is near
+       it, so `button.today` made this step depend on when the suite ran. */
+    if (!(await p.locator('.agenda-day-heading').isVisible())) {
+      const day = new URL(p.url()).pathname.split('/').pop()
+      await p.locator(`.agenda-day[data-day="${day}"] .agenda-date button`).click()
+      await p.locator('.agenda-sheet.is-open .agenda-day-heading').waitFor()
+    }
     await p.locator('.agenda-day-heading').click()
     await p.waitForURL(/\/calendar\//)
     await openAppMenu(p)

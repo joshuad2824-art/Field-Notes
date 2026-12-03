@@ -25,7 +25,7 @@ async function board(width,height,{busy=true}={}){
     await db.sienaItems.clear();await db.sienaItems.bulkPut([note,...heads,...rem])
     const ev=[];let n=0;const add=(date,title,s,e)=>ev.push({id:'e'+(n++),title,date,startTime:s,endTime:e,created:1,updated:1})
     if(busy){
-      add('2026-11-23','Morning huddle','08:30','09:00');add('2026-11-23','Physician training','09:30','12:30');add('2026-11-23','New hire orientation','11:00','13:00')
+      for(const [t,s,e] of [['Morning huddle','08:30','09:00'],['Physician training','09:30','12:30'],['New hire orientation','11:00','13:00'],['Office hours','13:00','13:25'],['Onboarding coordination','13:30','14:30'],['Budget review','14:30','15:00'],['Site walk','15:00','15:45'],['Evening call','16:00','16:30']])add('2026-11-23',t,s,e)
       for(const d of ['24','25','26','27','30'])for(const [t,s,e] of [['Morning huddle','08:30','09:00'],['Physician training','09:30','12:30'],['Office hours','10:00','10:25'],['Onboarding coordination','10:00','11:00']])add('2026-11-'+d,t,s,e)
     }
     await db.events.clear();await db.events.bulkPut(ev);changed()
@@ -36,7 +36,7 @@ async function board(width,height,{busy=true}={}){
     const month=box('.board-month'),cells=[...document.querySelectorAll('.board-month .cal-grid > *')].map(e=>e.getBoundingClientRect())
     const rows=[...new Set(cells.map(r=>Math.round(r.top)))]
     const sections=[...document.querySelectorAll('.board-day .day-content > section')].map(s=>({cls:s.className,ch:s.clientHeight,sh:s.scrollHeight,scrolls:/(auto|scroll)/.test(getComputedStyle(s).overflowY)}))
-    return {month,day:box('.board-day'),siena:box('.board-siena'),rem:box('.board-coming'),links:box('.board-links'),pitch:rows.length>1?rows[1]-rows[0]:0,inside:cells.every(r=>r.bottom<=month.b+0.5&&r.top>=month.t-0.5),sections}
+    return {rows:document.querySelectorAll('.board-day .event-row').length,month,day:box('.board-day'),siena:box('.board-siena'),rem:box('.board-coming'),links:box('.board-links'),pitch:rows.length>1?rows[1]-rows[0]:0,inside:cells.every(r=>r.bottom<=month.b+0.5&&r.top>=month.t-0.5),sections}
   })
   return {c,p,m}
 }
@@ -47,8 +47,13 @@ try{
     assert.ok(m.inside,`${label}: every week is inside the month card`)
     assert.ok(Math.abs(m.month.h-m.day.h)<=1&&Math.abs(m.month.t-m.day.t)<=1,`${label}: the schedule matches the month's height (${m.day.h} vs ${m.month.h})`)
     assert.ok(m.month.h<520,`${label}: the month card is as tall as a month (${Math.round(m.month.h)}px)`)
-    const coming=m.sections.find(s=>s.cls.includes('board-day-coming'))
-    assert.ok(coming&&coming.scrolls&&coming.sh>coming.ch&&/has-more/.test(coming.cls),`${label}: the rest of the week scrolls inside the schedule, with its fade`)
+    /* December 2: Coming up is for a desk. On an iPad the schedule is
+       today's events and nothing after them, so a crowded Monday is what
+       has to scroll inside the card, with its fade, rather than stretch it. */
+    assert.equal(m.sections.filter(s=>s.cls.includes('board-day-coming')).length,0,`${label}: no Coming up below a desk`)
+    assert.equal(m.rows,8,`${label}: the schedule lists today's eight events and no other day's`)
+    const today=m.sections.find(s=>s.cls.includes('board-today-schedule'))
+    assert.ok(today&&today.scrolls&&today.sh>today.ch&&/has-more/.test(today.cls),`${label}: a crowded day scrolls inside the schedule, with its fade`)
     if(w>=1000){
       assert.ok(m.rem.h<m.siena.h-100,`${label}: Reminders is as tall as what it holds, not Siena's note (${Math.round(m.rem.h)} vs ${Math.round(m.siena.h)})`)
       assert.ok(Math.abs(m.rem.t-m.siena.t)<=1&&m.links.t>m.rem.b&&m.links.l>=m.rem.l-1,`${label}: the notebooks follow Reminders in the right-hand column`)
