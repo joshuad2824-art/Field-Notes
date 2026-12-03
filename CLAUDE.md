@@ -22,6 +22,14 @@ The app itself is at the root: `src/`, `index.html`, `netlify.toml`. `npm run de
 
 ---
 
+## December 3 (evening) — the agenda's month, wider
+
+From Joshua's mock of the agenda on his desk.
+
+- **No week number in the agenda's gutter.** The Sunday divider stays; only the number beside it is gone. (The day sheet's heading still says "Week 49".)
+- **The agenda's docked month is wider, and the events do not move.** The date column shrinks to the date itself (60px) wherever the month is docked at ≥1000, and the month takes exactly what it gave up: 312px on a desk (was 248), 254px at 1000–1199 (was 228). On a desk the month's insides grow with it: the year at 38px, the month chips at 12.5px, the month's name at 28px, the days in 34px circles. The iPad mini upright and the notebook's own docked month (`.notebook-month`) are unchanged. The block at the foot of `timepage.css`.
+- **The month grid's name wears no chevron.** It is a switch to the agenda, not a menu, and a chevron after a title means a menu. Its ‹ › stay. `tests/agenda-month.mjs`.
+
 ## December 3 (later) — one black sheet, and back to the notebook
 
 From Joshua's recording of his desk.
@@ -43,7 +51,7 @@ From Joshua's screen recording of Timepage. Detail: `docs/2026-12-01 - Timepage 
 
 - **The calendar has one colour of its own** (`settings.calendarColor`, Timber teal by default, '' = follow the notebook), applied on calendar/day/event routes in `ApprovedFrame`. Event bars are the only saturated colour there.
 - **Calendar headings are Archivo Wide** (the variable cut, width axis) at 125% and weight 300; labels are its small spaced capitals. `src/styles/timepage.css`, loaded last.
-- **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Week numbers on Sunday dividers, today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today. **Tests find a day's row by `data-day`, never by position.**
+- **The timeline** opens on its day with eight weeks above, grows at both ends, and anchors itself (Safari has no scroll anchoring). Sunday dividers (their week numbers retired December 3), today a filled circle, past days quieter, each day's sky and high on the right (forecast is 14 days now), and a chevron back to today. **Tests find a day's row by `data-day`, never by position.**
 - **The month beside the timeline** (`MonthPanel`, `HeatMonth`): a swipe right on the timeline or a tap on the month up its edge slides it in and pushes the timeline over. Days are shaded by how full they are; calendar dots shade by one calendar (`lib/calendar-sources.ts`, the bars' own colours). A second tap on a day takes the timeline there. The phone's calendar screen uses the same heat month.
 - **On a desk, the iPad on its side and the iPad mini upright the month is docked** (`MONTH_DOCKED`: ≥1000 and 700–819) as Timepage's Mac sidebar: views, year, twelve month chips, the shaded month, the dots. Between 820 and 999 it still slides in. **A day's events stay together beside the date** from 820 up — one column, a second only past four (`--rows`).
 - **Every event on a busy day is listed** (the "N more" fold is gone). **A tapped read-only event (Apple, St. John, Davis) raises its card** — `EventCard`, drawn once in `ApprovedFrame`, raised by `openEventCard`; Field Notes' own events still open their page. Heat steps are 1–2 / 3–4 / 5+ with every calendar counted; a vertical swipe on the month's days steps a month; the month opens on today while it's on screen.

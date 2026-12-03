@@ -610,9 +610,11 @@ try {
     }
     await visit(`/calendar/${month}`)
     eq(await page.locator('.month-written-row').count(), 0, `${width}: the calendar's day sheet lists events, not pages`)
-    // A chevron after a title means a menu.
+    // A chevron after a title means a menu. December 3: the month's name is a
+    // switch to the agenda, not a menu, so it wears none.
+    await visit(`/calendar/${month}`)
+    eq(await page.locator('.month-toggle .title-chevron').count(), 0, `${width}: the month's name wears no chevron`)
     for (const [route, sel] of [
-      [`/calendar/${month}`, '.month-toggle'],
       [`/day/${today}`, '.agenda-day-heading'],
       ['/workshop', '.workshop-heading'],
       ['/plan/redesign-plan', '.plan-title-button'],

@@ -1,5 +1,4 @@
 import { useWorkCalendar } from '../work-calendar/calendar'
-import { TitleChevron } from '../components/NotebookSwitcher'
 import { openEventCard } from '../lib/event-card'
 import { mergeCalendarEvents, useFamilyAgenda } from '../davis/calendar'
 import { useHiddenCalendars } from '../lib/calendar-sources'
@@ -51,7 +50,6 @@ export function CalendarScreen({ notebook: _notebook }: { month?: string; notebo
                 aria-label={`${parts.month} ${parts.year} — open the day agenda`}
               >
                 {parts.month} <span>{parts.year}</span>
-                <TitleChevron />
               </button>
             </h1>
             <div className="month-controls">

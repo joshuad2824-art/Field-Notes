@@ -7,7 +7,6 @@ import { useHiddenCalendars } from '../lib/calendar-sources'
 import { useAppleCalendar } from '../apple/calendar'
 import { livePages } from '../lib/db'
 import { isoDay, readableDay } from '../lib/format'
-import { weekNumber } from '../lib/calendar'
 import { useWeather } from '../weather/store'
 import { WeatherGlyph } from '../components/WeatherGlyph'
 import { degrees } from '../weather/codes'
@@ -239,11 +238,6 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
                 }}
                 className={`agenda-day${!daily.length && !rs.length ? ' is-empty' : ''}${day === today ? ' is-today' : ''}${day < today ? ' is-past' : ''}${new Date(day + 'T12:00:00').getDay() === 0 ? ' week-start' : ''}`}
               >
-                {new Date(day + 'T12:00:00').getDay() === 0 ? (
-                  <span className="agenda-week" aria-label={`Week ${weekNumber(day)}`}>
-                    {weekNumber(day)}
-                  </span>
-                ) : null}
                 <div className="agenda-date">
                   <button
                     className={day === isoDay() ? 'today' : ''}
