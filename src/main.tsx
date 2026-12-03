@@ -83,3 +83,5 @@ import './styles/timepage.css'
 import './styles/today.css'
 import './styles/notebooks.css'
 import './styles/rooms.css'
+/* Last: the note section is one black sheet (December 3). */
+import './styles/black-sheet.css'

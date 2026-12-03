@@ -50,6 +50,7 @@ const names = [
   'davis-persistence',
   'pill-scroll',
   'no-scrollbars',
+  'black-sheet',
   'daily-use',
   'ipad-board',
   'live-sync',
