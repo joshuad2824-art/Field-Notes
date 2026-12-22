@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "check": "node tests/run-checks.mjs",
+    "check:web-parity": "node tests/web-parity.mjs",
     "check:screen": "node tests/screen-check.mjs",
     "check:dashboard": "node tests/dashboard.mjs",
     "diagnose": "node tests/diagnostic.mjs",

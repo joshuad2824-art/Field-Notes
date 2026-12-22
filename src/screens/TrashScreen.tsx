@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Sheet } from '../components/Sheet'
-import { Icon } from '../components/Icon'
 import { deletedPages, purgePage, restorePage } from '../lib/db'
 import { deletedEvents, purgeEvent, restoreEvent } from '../lib/events'
 import { readableDay, clock } from '../lib/format'
@@ -81,7 +80,7 @@ export function TrashScreen() {
                     aria-label="Restore"
                     title="Restore"
                   >
-                    <Icon name="restore" /> Restore
+                    Restore
                   </button>
                   <button
                     className="btn caps danger"
@@ -116,7 +115,7 @@ export function TrashScreen() {
                     aria-label="Restore"
                     title="Restore"
                   >
-                    <Icon name="restore" /> Restore
+                    Restore
                   </button>
                   <button
                     className="btn caps danger"

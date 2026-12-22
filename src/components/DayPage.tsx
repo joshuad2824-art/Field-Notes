@@ -12,7 +12,6 @@ import { WeatherGlyph } from './WeatherGlyph'
 import { EventRow, openEvent } from './EventRow'
 import { PageRow } from './PageRow'
 import { SienaItemCard } from './SienaItemCard'
-import { TitleChevron } from './NotebookSwitcher'
 
 /* One day, whole — Timepage's day page (December 2026). The heading and the
    week; the day's all-day events as tiles; the timed ones as a list, or laid
@@ -87,7 +86,6 @@ export function DayPage({ day, today, events, reminders, pages, forecast, unit }
             title={`Open ${date.toLocaleDateString([], { month: 'long', year: 'numeric' })}`}
           >
             {dayWord(day, today)}
-            <TitleChevron />
           </button>
         </h1>
         <p>

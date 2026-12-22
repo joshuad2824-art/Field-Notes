@@ -35,7 +35,6 @@ export function Rail({ activeId, onPick, onManage, onFold }: Props) {
           </button>
         ))}
         <button onClick={onManage}>
-          <Icon name="circle" />
           Add a notebook
         </button>
       </nav>

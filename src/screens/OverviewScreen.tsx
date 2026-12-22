@@ -1,3 +1,5 @@
+import { StudyMonth, StudyToday } from '../components/StudyLettering'
+import study08Wordmark from '../assets/field-wordmark-study08.png'
 import { useSienaItems } from '../lib/useSienaItems'
 import { useWorkCalendar } from '../work-calendar/calendar'
 import { useFrame } from '../components/ApprovedFrame'
@@ -102,7 +104,11 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
     <div className="app board-app">
       <main className="board-screen scroll">
         <header className="board-header">
-          <h1 id="desk-heading" className="room-heading">Field Notes</h1>
+          <h1 id="desk-heading" className="room-heading">{document.documentElement.classList.contains('study08-lettering') ? (
+            <img className="field-study08-wordmark" src={study08Wordmark} alt="Field Notes" draggable={false} />
+          ) : (
+            <><span className="study-script">Field</span>{' '}<span className="study-serif">Notes</span></>
+          )}</h1>
           <div>
             <RouteLink href={to.search()} aria-label="Search" title="Search">
               <Icon name="search" />
@@ -123,7 +129,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
             <div className={`day-content${single ? ' is-single' : ''}`}>
               {events.length ? (
                 <section ref={todayRef} className={`board-today-schedule${todayMore ? ' has-more' : ''}`}>
-                  <h2>Today</h2>
+                  <h2><StudyToday /></h2>
                   {events.map((e) => (
                     <EventRow key={e.id} event={e} />
                   ))}
@@ -158,7 +164,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
             <div>
               <RouteLink className="board-calendar-link" href={to.calendar(month)}>
                 <h2>
-                  {monthName} <span>{year}</span>
+                  <StudyMonth name={monthName} year={year} />
                 </h2>
               </RouteLink>
               <MonthGrid
@@ -182,7 +188,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
               aria-label="Quick note"
             >
               <strong>
-                Quick <span>note</span>
+                Quick <span>Note</span>
               </strong>
             </button>
           </section>
@@ -263,7 +269,7 @@ export function OverviewScreen({ notebook: _notebook }: { notebook: string }) {
               </RouteLink>
             ) : null}
             <RouteLink className="board-more" href={to.reminders()}>
-              All reminders <Icon name="forward" />
+              All reminders
             </RouteLink>
           </section>
           <div className="board-links">

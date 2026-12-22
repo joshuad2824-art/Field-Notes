@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="icon-study"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Field Notes · Icon-inspired study</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+</head><body style="margin:0;background:#000;color:#f6f3ec"><div id="root"></div><script type="module">
+import { loadRedesignFixture } from './redesign-fixture.ts'
+import { isoDay } from '/src/lib/format.ts'
+import { ST_JOHN_NOTEBOOK } from '/src/lib/notebook-desk.ts'
+const root=document.getElementById('root')
+try {
+  await loadRedesignFixture()
+  const params = new URL(location.href).searchParams
+  // The web release always uses the two final owner-supplied faces.
+  await import('/src/styles/field-icon-design.css')
+  const loaded = await Promise.all([
+    document.fonts.load('32px TimberInkScript', 'Quick Theology September'),
+    document.fonts.load('24px TimberInkSerif', 'NOTE 2027'),
+  ])
+  if (!loaded.every(faces => faces.length === 1 && faces[0].status === 'loaded')) throw Error('Owner fonts did not load')
+  document.documentElement.classList.add('study08-lettering', 'original-companion')
+  const screen = params.get('screen')
+  const rooms = new Map(Object.entries({
+    today:'/overview', calendar:'/calendar', day:'/day/'+isoDay(), event:'/event/redesign-event', series:'/event/redesign-series',
+    compose:'/event/new/'+isoDay(), reminders:'/reminders', siena:'/from-siena', settings:'/settings',
+    notebook:'/n/church', 'field-notebook':'/n/field-notes', page:'/p/redesign-page', workshop:'/workshop', theology:'/theology',
+    weather:'/weather', search:'/search', archive:'/archive', trash:'/trash', tag:'/tag/the-hearth',
+    review:'/review/redesign-page', plan:'/plan/redesign-plan', 'plan-edit':'/plan/redesign-plan/edit',
+    'work-note':'/p/redesign-work', journal:'/p/redesign-journal', 'quick-widget':'/quick-note',
+    'reminder-page':'/p/audit-reminder-page','devotional':'/theology/devotional/audit-devotional',
+    'connection-consent':'/oauth/consent','connection-return':'/oauth/davis/callback',
+    doctrine:'/theology/doctrine', reference:'/theology/reference/bfm', 'reference-mbc':'/theology/reference/mbc', work:'/n/'+ST_JOHN_NOTEBOOK+'/desk',
+  }))
+  if (screen === 'reminder-page' || screen === 'devotional') {
+    const {db} = await import('/src/lib/db.ts')
+    const now = Date.now()
+    await db.pages.bulkPut([
+      {id:'audit-reminder-page',notebook:'church',purpose:'reminders',body:'# Reminders',created:now,updated:now,pinned:1},
+      {id:'audit-devotional',notebook:'church',entryDate:isoDay(),body:'# A fictional devotional\n\nA short local reading to inspect the reader.',created:now,updated:now,pinned:0},
+    ])
+  }
+  const sampleDay = params.get('day')
+  const start = screen === 'day' && /^\d{4}-\d{2}-\d{2}$/.test(sampleDay ?? '')
+    ? '/day/' + sampleDay
+    : rooms.get(screen) ?? '/overview'
+  history.replaceState(null,'',start)
+  await import('/src/main.tsx')
+} catch { if (!root.textContent) root.textContent='This study needs a local, unpaired preview.' }
+</script></body></html>

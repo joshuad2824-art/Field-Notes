@@ -1,3 +1,6 @@
+import { StudyMonth, StudyYear } from './StudyLettering'
+import { Icon } from './Icon'
+import { selectCalendarDate, setCalendarLens, type CalendarLens } from '../lib/calendar-view'
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDots, HeatMonth, useMonthEvents } from './HeatMonth'
 import { EventRow } from './EventRow'
@@ -20,6 +23,7 @@ interface Props {
   open: boolean
   /* The day the timeline is showing when the panel opens. */
   around: string
+  selectedDay?: string
   onClose: () => void
   /* Take the timeline to a day, and close. */
   onGo: (iso: string) => void
@@ -40,7 +44,7 @@ interface Props {
    Docked, it is Timepage's desk sidebar instead: the two views, the year, the
    twelve months, the shaded month and the calendar dots. A day is one tap
    there, because the day sheet already shows the day. */
-export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false, away = false }: Props) {
+export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, docked = false, away = false }: Props) {
   const [month, setMonth] = useState(around.slice(0, 7)),
     [picked, setPicked] = useState(isoDay())
   const { events, written } = useMonthEvents(month)
@@ -67,6 +71,14 @@ export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false
   /* A swipe back to the left closes it, the way it came. */
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const shown = docked || open
+  const openView = (lens: CalendarLens) => {
+    const candidate = docked ? selectedDay ?? around : picked
+    const date = candidate.startsWith(month) ? candidate : month === aroundMonth ? around : month + '-01'
+    selectCalendarDate(date)
+    setCalendarLens(lens)
+    onClose()
+    navigate(to.calendar(month))
+  }
   return (
     <aside
       ref={panel}
@@ -102,34 +114,29 @@ export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false
                 <path d="M9.5 4.5v15" />
               </svg>
             </button>
-            <button
-              aria-label="Month grid"
-              title="Month grid"
-              aria-pressed="false"
-              onClick={() => navigate(to.calendar(month))}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
-                <path d="M3.5 9.5h17M3.5 14.5h17M9.2 9.5v10M14.8 9.5v10" />
-              </svg>
+            <button aria-label="Month grid" title="Month grid" onClick={() => openView('month')}>
+              <Icon name="calendar" />
+            </button>
+            <button aria-label="Week schedule" title="Week schedule" onClick={() => openView('week')}>
+              <Icon name="week" />
             </button>
           </nav>
           <div className="month-panel-year">
-            <span>{year}</span>
+            <StudyYear year={year} />
             <span className="month-panel-steps">
               <button
                 aria-label="Previous year"
                 title="Previous year"
                 onClick={() => setMonth(`${year - 1}${month.slice(4)}`)}
               >
-                ‹
+                <Icon name="back" />
               </button>
               <button
                 aria-label="Next year"
                 title="Next year"
                 onClick={() => setMonth(`${year + 1}${month.slice(4)}`)}
               >
-                ›
+                <Icon name="forward" />
               </button>
             </span>
           </div>
@@ -148,13 +155,12 @@ export function MonthPanel({ open, around, onClose, onGo, onOpen, docked = false
               )
             })}
           </div>
-          <h2 className="month-panel-name">{parts.toLocaleDateString([], { month: 'long' })}</h2>
+          <h2 className="month-panel-name"><StudyMonth name={parts.toLocaleDateString([], { month: 'long' })} /></h2>
         </>
       ) : (
         <header className="month-panel-head">
-          <p>{month.slice(0, 4)}</p>
-          {/* No arrows: a swipe up or down on the days steps the month. */}
-          <h2>{parts.toLocaleDateString([], { month: 'long' })}</h2>
+          <p><StudyYear year={month.slice(0, 4)} /></p>
+          <h2><StudyMonth name={parts.toLocaleDateString([], { month: 'long' })} /></h2>
         </header>
       )}
       <HeatMonth

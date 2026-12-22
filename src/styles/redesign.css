@@ -4642,50 +4642,38 @@ body,
   outline: none;
   box-shadow: none;
 }
-.quick-note-dialog footer {
-  border-top: 1px solid #f6f3ec25;
-  padding-top: 18px;
+.quick-note-picker {
+  position:relative;align-self:flex-start;width:fit-content;max-width:100%;margin-top:12px;z-index:2;
 }
-.quick-note-books {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.quick-note-destination {
+  display:flex;align-items:center;gap:9px;min-height:44px;max-width:100%;
+  padding:6px 14px;border:1px solid #f6f3ec3b;border-radius:999px;
+  background:#f6f3ec0c;color:#f6f3ec;font:500 15px/1.3 var(--font-ui);
+  text-align:left;overflow-wrap:anywhere;cursor:pointer;
 }
-.quick-note-books label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  cursor: pointer;
+.quick-note-destination:hover,.quick-note-destination[aria-expanded=true] {background:#f6f3ec1a}
+.quick-note-picker-dot {
+  flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--dot);
+  box-shadow:0 0 0 1px #f6f3ec60;pointer-events:none;
 }
-.quick-note-books input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
+.quick-note-choices {
+  position:absolute;top:calc(100% + 7px);left:0;
+  width:min(246px,calc(100vw - 72px));max-height:min(310px,54dvh);
+  overflow:auto;overscroll-behavior:contain;padding:5px;border-radius:16px;
+  background:#112a28;border:1px solid #f6f3ec30;box-shadow:0 12px 25px #0008;
 }
-.quick-note-books i {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--dot);
-  box-shadow: 0 0 0 1px #f6f3ec66;
-  transition: box-shadow var(--duration-instant) linear;
+.quick-note-choices button {
+  display:grid;grid-template-columns:9px minmax(0,1fr);align-items:center;gap:10px;
+  width:100%;min-height:44px;padding:5px 10px;border:0;border-radius:10px;
+  background:transparent;color:#f6f3ec;font:500 14px/1.35 var(--font-ui);
+  text-align:left;overflow-wrap:anywhere;cursor:pointer;
 }
-.quick-note-books input:checked + i {
-  box-shadow:
-    0 0 0 2px #0c2223,
-    0 0 0 4px #f6f3ec;
+.quick-note-choices button[aria-checked=true] {background:#28423c;font-weight:700;box-shadow:inset 0 0 0 1px #e9e6df65}
+.quick-note-choices button:hover {background:#304a43}
+.quick-note-destination:focus-visible,.quick-note-choices button:focus-visible {
+  outline:2px solid #e9e6df;outline-offset:-2px;
 }
-.quick-note-books input:focus-visible + i {
-  outline: 2px solid #e5d5ba;
-  outline-offset: 5px;
-}
-/* Under the quick note the pill stays in view, dimmed by the sheet's scrim,
-   with + inert — it never sits over the note being written. */
+
 .redesign-application:has(.quick-note-dialog) .floating-nav.above-quick {
   visibility: visible;
 }
@@ -6644,24 +6632,6 @@ body,
   height: 22px;
 }
 
-/* Quick note: the chosen notebook says its name; ✓ files it. On a phone the
-   dots sit under the title, above the writing, so the keyboard never hides
-   them. */
-.quick-note-dialog footer {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.quick-note-book {
-  font: 500 12px var(--font-sign);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #e9e6df;
-}
-.quick-note-book:empty {
-  display: none;
-}
 @media (max-width: 819px) {
   .redesign-application .sheet:has(.quick-note-dialog) {
     width: calc(100vw - 16px);
@@ -6676,21 +6646,11 @@ body,
     display: flex;
     flex-direction: column;
   }
-  .quick-note-dialog footer {
-    order: 1;
-    border-top: 0;
-    border-bottom: 1px solid #f6f3ec25;
-    padding: 10px 0 12px;
-  }
   .quick-note-dialog textarea {
-    order: 2;
     flex: 1;
     height: auto;
     min-height: 0;
     resize: none;
-  }
-  .quick-note-dialog [role='alert'] {
-    order: 3;
   }
 }
 
@@ -7229,7 +7189,6 @@ body,
   width: min(360px, calc(100vw - 32px));
   box-sizing: border-box;
 }
-.redesign-application .add-chooser.labelled > button:has(> .fn-icon),
 .redesign-application .add-chooser.labelled > button {
   flex: 1 1 0;
   width: auto;
@@ -7517,3 +7476,61 @@ body,
     align-self: stretch;
   }
 }
+
+/* A desk is not the notebook's full page list, and opening it is not Add. */
+.redesign-application .st-john-desk .redesign-desk-header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.redesign-application .st-john-desk .redesign-desk-header h1 { margin: 0; }
+.redesign-application .st-john-desk .work-open-notebook {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
+  color: #edece3;
+  background: #162824;
+  border-radius: 999px;
+  text-decoration: none;
+  font: 600 13px/1.3 var(--font-ui);
+}
+.redesign-application .st-john-desk .work-open-notebook svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.redesign-application .st-john-desk .work-open-notebook:hover { background: #223b34; }
+.redesign-application .st-john-desk .work-open-notebook:focus-visible {
+  outline: 2px solid #f6f3ec;
+  outline-offset: 3px;
+}
+
+/* Disclosure belongs to the named control, not a browser-supplied arrow.
+   Keep native pickers, keyboard semantics, and the visible control surface. */
+.redesign-application select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+.redesign-application summary { list-style: none; }
+.redesign-application summary::marker { content: ''; }
+.redesign-application summary::-webkit-details-marker { display: none; }
+.redesign-application :is(select, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.redesign-application :is(.pill-sheet-rooms, .pill-sheet-back) > :is(button, a):focus-visible {
+  outline: 2px solid #f6f3ec;
+  outline-offset: -2px;
+}
+.redesign-application .add-chooser.labelled small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.redesign-application .add-chooser.labelled > button { min-height: 64px; }
+.redesign-application .siena-notebook-control select { padding-inline: 10px; }

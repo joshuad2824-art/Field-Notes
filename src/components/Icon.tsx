@@ -1,5 +1,7 @@
 // Original Field Notes artwork, shared by navigation and item controls.
 const artwork = {
+  heatmap: <><circle cx="5" cy="5" r="1.3" /><circle cx="12" cy="5" r="1.3" /><circle cx="19" cy="5" r="1.3" /><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="1.3" /><circle cx="5" cy="19" r="1.3" /><circle cx="12" cy="19" r="1.3" /><circle cx="19" cy="19" r="1.3" /></>,
+  week: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M9 5v14m6-14v14M5.5 10h1m5 4h1m5-4h1" /></>,
   list: <path d="M8 6h12M8 12h12M8 18h12M3 6h1M3 12h1M3 18h1" />,
   filter: <path d="M4 7h16M7 12h10M10 17h4" />,
   edit: (
@@ -23,9 +25,9 @@ const artwork = {
   ),
   more: (
     <>
-      <circle cx="5" cy="12" r="1" />
-      <circle cx="12" cy="12" r="1" />
-      <circle cx="19" cy="12" r="1" />
+      <path d="M4 7h6m4 0h6M4 17h10m4 0h2" />
+      <circle cx="12" cy="7" r="2" />
+      <circle cx="16" cy="17" r="2" />
     </>
   ),
   undo: <path d="m9 4-5 5 5 5M4 9h9a6 6 0 0 1 0 12" />,
@@ -154,7 +156,7 @@ const artwork = {
   ),
   source: (
     <>
-      <path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5" />
+      <path d="m10 13 4-4m-6 2-2.5 2.5a3.5 3.5 0 0 0 5 5L13 16m-2-8 2.5-2.5a3.5 3.5 0 0 1 5 5L16 13" />
     </>
   ),
   share: (
@@ -187,6 +189,7 @@ export function Icon({ name }: { name: keyof typeof artwork }) {
   return (
     <svg
       className="fn-icon"
+      data-icon={name}
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 24 24"

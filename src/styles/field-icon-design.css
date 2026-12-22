@@ -1,0 +1,486 @@
+/* Field Notes by Timber & Ink. Native candidates use only shipped faces. */
+.icon-study {--study-script:"Grape Nuts",cursive;--study-serif:"Playfair Display",serif}
+.icon-study .redesign-application .board-header h1 {
+  color:#f6f3ec; text-transform:none; letter-spacing:0; font-size:clamp(30px,7.3vw,45px);
+  font-weight:400; line-height:1.3; overflow:visible;
+}
+.icon-study .study-script {font-family:var(--study-script);text-transform:none;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;font-weight:400}
+.icon-study .study-serif {font-family:var(--study-serif);text-transform:uppercase;letter-spacing:.02em;font-weight:400;font-size:.82em}
+.icon-study .redesign-application :is(.field-calendar .month-toggle,.board-screen .board-month h2) {
+  font:400 clamp(34px,8.7vw,56px)/1.2 var(--study-script);font-stretch:normal;text-transform:none;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;white-space:normal;
+}
+.icon-study .redesign-application :is(.field-calendar .month-toggle .study-year,.board-screen .board-month h2 .study-year) {
+  font:500 .37em/1.2 var(--font-ui);text-transform:none;letter-spacing:.07em;color:#a0acaa;
+}
+.icon-study .redesign-application .field-calendar .month-selected h2 {
+  font:400 clamp(28px,7vw,44px)/1.22 var(--study-script);
+  font-stretch:normal;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application .board-screen .today-board > .board-month {background:#123442;border-radius:20px}
+.icon-study .redesign-application .board-screen .today-board > .board-weather-card {background:transparent}
+.icon-study .redesign-application .board-screen .board-weather-card .board-weather > strong {
+  font-family:var(--study-serif);font-weight:400;font-stretch:normal;
+}
+.icon-study .redesign-application .board-screen .board-date strong,
+.icon-study .redesign-application .board-screen .quick-note-open strong {
+  font:400 clamp(30px,10vw,55px)/.94 var(--study-script);
+  letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;white-space:normal;
+}
+.icon-study .redesign-application .board-screen .board-date span,
+.icon-study .redesign-application .board-screen .quick-note-open strong span {
+  font:400 clamp(17px,5.3vw,32px)/1.08 var(--study-serif);
+  letter-spacing:.04em;text-transform:uppercase;
+}
+@media(max-width:599px) {
+ .icon-study .redesign-application .board-screen .today-board > :is(.board-date,.board-weather-tile) {
+   place-self:center; width:min(100%,165px);height:auto;min-height:0;aspect-ratio:1;padding:0;border-radius:50%;overflow:hidden;
+ }
+ .icon-study .redesign-application .board-screen .today-board > .board-date {display:grid;align-content:center;justify-items:center;gap:7px;background:#c6cdca;color:#061011!important}
+ .icon-study .redesign-application .board-screen .today-board > .board-weather-tile {background:#102729}
+ .icon-study .redesign-application .board-screen .quick-note-open {height:100%;min-height:0;display:grid;place-items:center}
+ .icon-study .redesign-application .board-screen .quick-note-open strong {display:flex;flex-direction:column;align-items:center;gap:7px}
+}
+.icon-study .redesign-application .field-calendar {--heat-tint:#435a65}
+.icon-study .redesign-application :is(.field-calendar .month-toggle .study-year,.board-screen .board-month h2 .study-year) {margin-inline-start:.17em}
+@media(max-width:599px) {
+  .icon-study .redesign-application .board-screen .today-board > :is(.board-date,.board-weather-tile) {width:min(100%,142px)}
+  .icon-study .redesign-application .board-header h1 {font-size:clamp(34px,9vw,47px)}
+  .icon-study .redesign-application :is(.field-calendar .month-toggle,.board-screen .board-month h2) {font-size:clamp(34px,10.2vw,50px)}
+}
+
+/* Keep the rarely used dashboard search quiet without shrinking its hit area. */
+.icon-study .redesign-application .board-header a[aria-label="Search"] {color:#555f63}
+.icon-study .redesign-application .board-header a[aria-label="Search"]:is(:hover,:focus-visible) {color:#c6cdca}
+
+/* Shared language: rough type for room names, Archivo for scanning, paper for reading. */
+.icon-study {
+  --study-ink:#f6f3ec;
+  --study-muted:#aebcba;
+  --study-accent:#afc9bb;
+  --study-line:#edf0e72c;
+  --study-well:#132326;
+}
+.icon-study .redesign-application :is(
+  .collection-header h1,.theology-heading h1,.workshop-reference-header h1,.workshop-reference-header h1 button,
+  .board-screen:has(> .board-weather-card) .board-header h1,.settings-app .chrome-title,.trash-app .chrome-title
+) {
+  font:400 clamp(31px,8vw,49px)/1.17 var(--study-script);
+  text-transform:none;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;color:var(--study-ink);
+}
+.icon-study .redesign-application :is(.collection-header,.workshop-reference-header) {
+  column-gap:14px;row-gap:10px;flex-wrap:wrap;min-width:0;
+}
+.icon-study .redesign-application :is(
+  .board-tile-label h2,.board-coming > h2,.day-content h2,.reminder-group > h2,
+  .siena-board > section > h2,.workshop-reference-bottom h2,.search-screen .shelfpage h2
+) {
+  font:600 11px/1.45 var(--font-ui);letter-spacing:.13em;text-transform:uppercase;
+}
+.icon-study .redesign-application :is(.workshop-reference-app,.workshop-reference,.reminders-room,.siena-collection,.search-screen,.theology-screen,.trash-app) {
+  background:#000;
+}
+
+/* Weather, schedule, dashboard utility lists, and settings are sections, not objects. */
+.icon-study .redesign-application .board-screen .today-board > :is(.board-day,.board-coming,.board-shelf),
+.icon-study .redesign-application .board-screen .board-day .day-spine,
+.icon-study .redesign-application.route-weather .board-weather-card {
+  background:transparent;border:0;box-shadow:none;border-radius:0;
+}
+.icon-study .redesign-application .board-screen .board-day .day-spine span {background:transparent}
+.icon-study .redesign-application .board-screen .board-coming.has-more::after {
+  background:linear-gradient(transparent,#000);
+}
+.icon-study .redesign-application .board-screen .board-coming .siena-item:not(.paper),
+.icon-study .redesign-application .siena-board :is(.siena-reminders,.siena-updates,.siena-saved) .siena-item:not(.paper) {
+  background:transparent;border:0;border-bottom:1px solid var(--study-line);
+  border-radius:0;box-shadow:none;padding-inline:0;color:inherit;
+}
+.icon-study .redesign-application .siena-board > :is(.siena-reminders,.siena-updates,.siena-saved),
+.icon-study .redesign-application :is(.workshop-reference-tools,.workshop-reference-routine) {
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.icon-study .redesign-application .siena-board > :is(.siena-reminders,.siena-updates,.siena-saved) > h2 {
+  color:var(--study-accent);
+}
+
+/* Match the composer: one black surface, headings and thin rules for the facts. */
+.icon-study .redesign-application.route-event .event-screen:has(.event-wrap:not(.event-split) > .event-detail),
+.icon-study .redesign-application .event-wrap:not(.event-split):has(> .event-detail) > :is(.event-top,.event-detail) {
+  background:#000;border:0;border-radius:0;box-shadow:none;
+}
+.icon-study .redesign-application .event-wrap:not(.event-split) .event-detail h1 {
+  overflow-wrap:anywhere;
+}
+.icon-study .redesign-application .event-wrap:not(.event-split) .event-detail :is(dl > div,.event-detail-note) {
+  background:transparent;border:0;border-radius:0;box-shadow:none;padding-inline:0;
+}
+.icon-study .redesign-application .event-wrap:not(.event-split) .event-detail dl > div + div {
+  padding-block:14px;border-top:1px solid var(--study-line);
+}
+.icon-study .redesign-application .event-wrap:not(.event-split) .event-detail dt {
+  font:600 11px/1.4 var(--font-ui);letter-spacing:.12em;color:var(--study-muted);
+}
+.icon-study .redesign-application .event-wrap:not(.event-split) .event-detail dl > div:first-child dd {
+  font:500 clamp(16px,4.3vw,22px)/1.38 var(--font-ui);
+}
+
+/* Settings is still a control surface: keep the controls, lose the outer cards. */
+.icon-study .redesign-application .settings-app .settings-sections {
+  column-gap:clamp(16px,4vw,48px);row-gap:18px;box-shadow:none;
+}
+.icon-study .redesign-application .settings-app .settings-sections > :is(.settings-card,#settings-sync) {
+  background:transparent;border:0;border-top:1px solid var(--study-line);border-radius:0;
+  box-shadow:none;padding:clamp(14px,2.4vw,26px) 0;
+}
+.icon-study .redesign-application .settings-app .settings-sections .settings-card h2 {
+  font:400 clamp(22px,4.3vw,30px)/1.2 var(--study-serif);text-transform:none;letter-spacing:.005em;
+}
+.icon-study .redesign-application .settings-app .settings-sections .settings-card h3 {
+  font:600 15px/1.35 var(--font-ui);text-transform:none;letter-spacing:.01em;
+}
+.icon-study .redesign-application .settings-app .settings-index a svg {color:var(--study-accent)}
+
+.icon-study .redesign-application .reminders-room .reminder-add {
+  background:var(--study-well);
+}
+.icon-study .redesign-application .settings-app .settings-index a {
+  background:#f6f3ec12;
+}
+
+/* Keep the daily reading on black and Theology as its own destination. */
+.icon-study .redesign-application .board-screen .today-board > .board-siena {
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.icon-study .redesign-application .board-screen .today-board > :is(.board-day,.board-siena,.board-coming) {
+  min-height:0;
+}
+.icon-study .redesign-application .board-screen .board-day .day-spine {display:none}
+.icon-study .redesign-application .board-screen .board-day .day-content {flex:1;padding-inline:0}
+.icon-study .redesign-application .board-screen :is(.board-day .day-content h2,.board-siena .board-tile-label h2,.board-coming > h2) {
+  color:var(--study-accent);
+}
+.icon-study .redesign-application .board-screen .board-siena {color:var(--study-ink)!important}
+.icon-study .redesign-application .board-screen .board-siena h3 {color:var(--study-ink)}
+.icon-study .redesign-application .board-screen .board-siena :is(.board-message-top time,.board-message-seen,.board-headlines time,.board-headlines li.is-read span) {
+  color:var(--study-muted);
+}
+.icon-study .redesign-application .board-screen .board-siena .board-headlines a {
+  color:var(--study-ink);border-color:var(--study-line);
+}
+.icon-study .redesign-application .board-screen .board-day .day-content > section.has-more::after {
+  background:linear-gradient(transparent,#000);
+}
+.icon-study .redesign-application .board-screen .today-board .board-theology {
+  justify-content:center;align-items:center;text-align:center;min-height:72px;padding:10px 16px;text-decoration:none;
+  background:#192823;border:1px solid #34453d;border-radius:14px;color:var(--study-ink);
+}
+.icon-study .redesign-application .board-screen .board-theology h2 {
+  font:400 clamp(34px,9vw,41px)/1.2 var(--study-script);letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;text-decoration:none;
+}
+.icon-study .redesign-application .board-screen .today-board .board-theology:hover {
+  background:#263a33;text-decoration:none;
+}
+.icon-study .redesign-application .board-screen .board-theology:focus-visible {
+  outline:2px solid var(--study-ink);outline-offset:3px;text-decoration:none;
+}
+@media(max-width:599px) {
+ .icon-study .redesign-application .board-screen .today-board > :is(.board-day,.board-siena,.board-coming) {padding-inline:6px}
+}
+
+
+/* Let notebook color live on the note cards, not on their surrounding canvas. */
+.icon-study :is(.route-notebook,.route-page) { --notebook-canvas:#000 }
+.icon-study :is(.route-notebook,.route-page) :is(.app,.shell,.listcol,.list-head,.list-body,.notebook-empty) {
+  background:var(--notebook-canvas,#000);
+}
+.icon-study .redesign-application .listcol .list-row {
+  --card-ink:color-mix(in srgb,var(--notebook-cover,#1D4842) 56%,#111514);
+  background:var(--card-ink);color:#f6f3ec;
+}
+.icon-study .redesign-application .listcol .list-row:is(:hover,.active) {
+  background:color-mix(in srgb,var(--card-ink) 86%,#f6f3ec);
+}
+.icon-study .redesign-application .listcol .list-row.active {
+  box-shadow:inset 0 0 0 2px #f6f3ec80;
+}
+.icon-study .redesign-application .listcol .list-row:focus-visible {
+  outline:2px solid #f6f3ec;outline-offset:2px;
+}
+.icon-study .redesign-application .listcol .list-head-row {
+  display:flex;align-items:center;gap:10px;height:auto;min-height:47px;
+}
+.icon-study .redesign-application .listcol .list-head-row > :is(.notebook-switcher,.book-dot) {
+  display:block;
+}
+.icon-study .redesign-application .list-title .notebook-switcher-label {
+  font:400 clamp(31px,8vw,44px)/1.2 var(--study-script);letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application .tools-switcher .notebook-switcher-label {
+  font:400 24px/1.2 var(--study-script);letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application :is(.leaf .cm-content,.empty-leaf) {
+  background-image:none;
+}
+/* Give the missed screens the same title roles as the homepage. */
+.icon-study .redesign-application .quick-note-dialog h2 {
+  font:400 clamp(34px,8.2vw,46px)/1.12 var(--study-script);text-transform:none;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;
+}
+.icon-study .redesign-application :is(.event-wrap .event-detail h1,.event-app .event-form .event-title-field input) {
+  font:400 clamp(30px,7vw,46px)/1.2 var(--study-serif);
+  font-stretch:normal;text-transform:none;letter-spacing:0;
+}
+.icon-study .redesign-application :is(.event-wrap .event-detail > .section-label,.event-compose .event-form > h1) {
+  font:600 11px/1.4 var(--font-ui);font-stretch:normal;letter-spacing:.14em;
+  color:var(--study-muted);text-transform:uppercase;
+}
+.icon-study .redesign-application .event-linked .overview-back {
+  font:400 clamp(19px,5.1vw,25px)/1.3 var(--study-serif);
+  min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere;
+}
+.icon-study .redesign-application .event-linked .overview-back .fn-icon {flex:none}
+
+
+/* Day agenda has its own month drawer; it is not the standalone calendar. */
+.icon-study .redesign-application .month-panel :is(.month-panel-head h2,.month-panel-name) {
+  color:var(--study-ink);font:400 clamp(34px,9vw,43px)/1.22 var(--study-script);
+  font-stretch:normal;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application .month-panel :is(.month-panel-head p,.month-panel-year > span:first-child) {
+  color:var(--study-muted);font:500 13px/1.4 var(--font-ui);font-stretch:normal;
+  letter-spacing:.07em;opacity:1;
+}
+.icon-study .redesign-application .month-panel-day h3 button {
+  color:var(--study-ink);font:400 29px/1.22 var(--study-script);font-stretch:normal;
+  min-height:44px;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application .month-panel-day .event-row-time {
+  font:500 11px/1.45 var(--font-ui);font-stretch:normal;letter-spacing:.02em;
+}
+
+
+/* An opaque black surround prevents the previous room from tinting Quick Note. */
+.icon-study .redesign-application .scrim:has(.quick-note-dialog) {
+  background:#000;backdrop-filter:none;
+}
+
+/* Utility and study shells share the canvas; the documents themselves retain
+   their stock and editorial face. Tags are labels, not decorative titles. */
+.icon-study .redesign-application:is(.route-tag,.route-doctrine,.route-theology-reference,.route-devotional) .app,
+.icon-study .redesign-application.route-tag .chrome,
+.icon-study .redesign-application .theology-app .study-screen {
+  background:#000;
+}
+.icon-study .redesign-application.route-tag .chrome-title {
+  font:600 16px/1.4 var(--font-ui);font-stretch:normal;letter-spacing:.05em;
+  text-transform:none;color:var(--study-ink);
+}
+.icon-study .redesign-application .theology-app .study-topbar h1 {
+  font-family:var(--font-editorial);font-stretch:normal;letter-spacing:0;
+}
+.icon-study .redesign-application .siena-archive .archive-filters :is(input,select) {
+  background:var(--study-well);color:var(--study-ink);color-scheme:dark;
+  border:1px solid var(--study-line);
+}
+.icon-study .redesign-application .siena-archive .archive-filters :is(input,select):focus-visible {
+  outline:2px solid var(--study-ink);outline-offset:2px;
+}
+.icon-study .redesign-application.route-weather .board-screen > a {
+  font:500 14px/1.4 var(--font-ui);
+}
+
+/* The selected day's own pane uses the same title as the month drawer. */
+.icon-study .redesign-application .agenda-sheet.day-page,
+.icon-study .redesign-application .agenda-sheet.day-page .day-page-head {
+  background:#000;
+}
+.icon-study .redesign-application .agenda-sheet.day-page .day-page-head h1 {
+  color:var(--study-ink);font:400 clamp(34px,8vw,48px)/1.2 var(--study-script);
+  font-stretch:normal;letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;text-transform:none;
+}
+.icon-study .redesign-application .agenda-sheet.day-page .day-page-head p {
+  color:var(--study-muted);font:500 12px/1.4 var(--font-ui);
+  font-stretch:normal;letter-spacing:.04em;text-transform:none;
+}
+
+/* Only the stage around a note changes; the page stock and tools do not. */
+.icon-study .redesign-application.route-page .app:not(.workshop-editor) .desk:has(> .leaf) {
+  background: #000;
+  --sh-leaf: none;
+}
+.icon-study .redesign-application.route-page .app:not(.workshop-editor) .desk > .leaf {
+  box-shadow: none;
+}
+
+/* St. John is part of the same app, but correspondence and notebook pages
+   still read as objects. The schedule and action lists don't need boxes. */
+.icon-study .redesign-application .st-john-desk :is(.notebook-desk,.work-actions,.work-schedule,.work-resources,.work-notes) {
+  background: #000;
+  border: 0;
+  box-shadow: none;
+}
+.icon-study .redesign-application .st-john-desk :is(.work-actions,.work-schedule,.work-resources,.work-notes) {
+  border-radius: 0;
+  padding: 8px 4px 12px;
+}
+.icon-study .redesign-application .st-john-desk .redesign-desk-header .notebook-switcher-label {
+  font: 400 clamp(38px,8vw,56px)/1.22 var(--study-script);
+  letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;
+  text-transform: none;
+}
+.icon-study .redesign-application .st-john-desk :is(.work-schedule,.work-actions,.work-brief,.work-resources,.work-notes) h2 {
+  font: 400 clamp(23px,4.5vw,29px)/1.2 var(--study-serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.icon-study .redesign-application .st-john-desk .work-resources a {
+  color: #f6f3ec;
+  text-decoration: none;
+}
+.icon-study .redesign-application .st-john-desk .work-resources a strong {
+  color: inherit;
+  font: 600 15px/1.4 var(--font-ui);
+}
+.icon-study .redesign-application .st-john-desk .work-resources a:is(:hover,:focus-visible) strong {
+  color: #e0cb8b;
+  text-decoration: underline;
+}
+.icon-study .redesign-application .st-john-desk .work-brief .siena-item h3 {
+  font: 400 24px/1.2 var(--study-serif);
+}
+/* Keep the browse action close to its heading on wide screens. */
+@media (min-width: 820px) {
+  .icon-study .redesign-application .st-john-desk .redesign-desk-header {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+}
+.icon-study .redesign-application .st-john-desk #work-resources-heading {
+  font: 400 clamp(23px,4.5vw,29px)/1.2 var(--study-serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.icon-study .redesign-application .st-john-desk .work-resources a:not(:hover,:focus-visible) strong {
+  text-decoration: none;
+}
+
+/* The chosen name is enough to operate this picker; no paired glyph or
+   browser-supplied disclosure arrow in the paper card. */
+.icon-study .redesign-application .st-john-desk .siena-notebook-control > svg { display: none; }
+.icon-study .redesign-application .st-john-desk .siena-notebook-control select {
+  appearance: none;
+  background-image: none;
+  padding-inline: 12px;
+}
+.icon-study .redesign-application .st-john-desk .work-brief-head:focus-visible {
+  outline: 2px solid #405d56;
+  outline-offset: 3px;
+}
+
+/* Keep the approved brand wordmark separate from live display type. */
+.study08-lettering .redesign-application .board-header {
+  height:auto; min-height:60px; gap:12px;
+}
+.study08-lettering .redesign-application .board-header h1 {
+  flex:0 1 auto; min-width:0; max-width:min(60vw,230px);
+}
+.field-study08-wordmark {
+  display:block; width:100%; height:auto; aspect-ratio:801 / 358;
+}
+.study08-lettering .redesign-application .board-header a {
+  min-width:44px;min-height:44px;
+}
+.icon-study.original-companion .redesign-application :is(.month-selected,.board-today-schedule) h2:has(.study-today-text) {
+  font:400 clamp(31px,8.5vw,44px)/1.28 var(--study-script);
+  letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;
+  font-variant-ligatures:common-ligatures;
+  text-transform:none;
+}
+.study08-lettering .redesign-application .field-calendar .month-toggle .study-year {
+  color:#838d8b; opacity:1;
+}
+/* Day numbers are the same UI role on Home, Calendar, and its drawer.
+   Keep the clean type from the earlier calendar treatment, not display type. */
+.study08-lettering .redesign-application :is(.field-calendar,.board-month,.month-panel) :is(.heat-day span,.month-cell-head button,.cal-day-n) {
+  font-family:var(--font-ui);font-stretch:normal;font-variant-numeric:lining-nums tabular-nums;
+}
+/* On iPhone the status-band is otherwise tinted by the note's stock.
+   It is outside the rounded page, so it belongs to the black surround. */
+.study08-lettering .redesign-application.route-page .app:not(.workshop-editor) > .statusband {
+  background:#000;
+}
+
+/* Joshua’s Timber Ink display faces. Writing and controls retain the UI type. */
+@font-face {
+  font-family:TimberInkScript;
+  src:url("../assets/field-display/TimberInkScript2-Italic.ttf") format("truetype");
+  font-display:block;
+}
+@font-face {
+  font-family:TimberInkSerif;
+  src:url("../assets/field-display/TimberInkSerif-Regular.ttf") format("truetype");
+  font-display:block;
+}
+.icon-study.original-companion {
+  --study-script:TimberInkScript, Archivo, sans-serif;
+  /* The final owner file contains its own spacing. The rejected export
+     needed tracking compensation; never carry that into this replacement. */
+  --study-script-tracking:normal;
+  --study-script-word-spacing:normal;
+  --study-serif:TimberInkSerif, Archivo, sans-serif;
+}
+
+/* Exact installed faces only for the reference; these roles are distinct
+   from editorial writing and the original Study 08 wordmark artwork. */
+.icon-study:is(.placement-review,.original-companion) .redesign-application :is(
+  .board-month h2 .study-year, .month-toggle .study-year, .month-panel-head p, .month-panel-year > span:first-child
+) {
+  font-family: var(--study-script) !important;
+  font-size: .74em;
+  font-weight: 400;
+  letter-spacing:var(--study-script-tracking, 0);word-spacing:var(--study-script-word-spacing, normal);font-kerning:normal;font-feature-settings:"calt" 1,"kern" 1;
+  color: #a3aca7;
+  opacity: 1;
+}
+.icon-study:is(.placement-review,.original-companion) .redesign-application :is(.month-panel-head p, .month-panel-year > span:first-child) {
+  font-size: 22px;
+}
+
+.icon-study.original-companion .redesign-application :is(.board-month h2,.month-toggle) .study-year {
+  font-family:var(--study-serif) !important;
+  letter-spacing:0;word-spacing:normal;font-feature-settings:normal;
+  font-size:.73em;
+  opacity:1;
+  color:#e5d9bd;
+}
+.icon-study.original-companion .redesign-application .month-panel :is(.month-panel-head,.month-panel-year) .study-year {
+  font-family:var(--study-serif) !important;
+  letter-spacing:0;word-spacing:normal;font-feature-settings:normal;
+}
+.icon-study.original-companion .redesign-application .month-panel .study-year {
+  color:#e5d9bd;
+}
+
+/* Reader and plan chrome belong to the same display system. Keep the actual
+   note, plan and reference contents in their existing reading faces. */
+.icon-study.original-companion .redesign-application :is(
+  .study-topbar h1, .theology-card h2,
+  .workshop-reference-title strong, .plan-heading .plan-title-button
+) {
+  font-family:var(--study-serif);
+  font-weight:400;
+}
+
+/* The timeline's vertical month is still a display label. Keep it upright
+   and legible in the narrow rail; the full month and day titles use script. */
+.icon-study.original-companion .redesign-application .agenda-month-label {
+  font-family:var(--study-serif);
+  font-weight:400;
+  letter-spacing:.16em;
+}
+
+/* The desktop header used a fixed 40px text row. The approved image is taller;
+   let it determine the row's height so it cannot touch the date tile. */
+@media (min-width: 1200px) {
+  .study08-lettering .redesign-application .board-header {flex:0 0 auto;min-height:0;margin-bottom:10px;}
+  .study08-lettering .redesign-application .board-header h1 {max-width:200px;}
+}

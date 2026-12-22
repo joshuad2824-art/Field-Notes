@@ -162,8 +162,125 @@ export function EventScreen({
     }
   }
 
+  const titleInput = <>
+    <label className="event-title-field">
+      <span className={id ? undefined : 'sr-only'}>Title</span>
+      <input
+        required
+        placeholder={id ? undefined : 'Event title'}
+        maxLength={240}
+        value={draft.title}
+        onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+      />
+    </label>
+  </>
+  const dateInputs = <>
+    <label>
+      Start date
+      <input
+        required
+        type="date"
+        value={draft.date}
+        onChange={(e) => setDraft({ ...draft, date: e.target.value })}
+      />
+    </label>
+    <label>
+      End date<span className="sr-only"> optional</span>
+      <input
+        type="date"
+        min={draft.date}
+        value={draft.endDate ?? ''}
+        onChange={(e) => setDraft({ ...draft, endDate: e.target.value || undefined })}
+      />
+    </label>
+    <div className="event-form-times">
+      <label>
+        Start time<span className="sr-only"> optional</span>
+        <input
+          type="time"
+          value={draft.startTime ?? ''}
+          onChange={(e) =>
+            setDraft({ ...draft, startTime: e.target.value || undefined })
+          }
+        />
+      </label>
+      <label>
+        End time<span className="sr-only"> optional</span>
+        <input
+          type="time"
+          value={draft.endTime ?? ''}
+          onChange={(e) =>
+            setDraft({ ...draft, endTime: e.target.value || undefined })
+          }
+        />
+      </label>
+    </div>
+  </>
+  const detailInputs = <>
+    <EventRepeat draft={draft} onChange={setDraft} />
+    <label>
+      Location<span className="sr-only"> optional</span>
+      <input
+        maxLength={500}
+        value={draft.location ?? ''}
+        onChange={(e) => setDraft({ ...draft, location: e.target.value })}
+      />
+    </label>
+    <label>
+      Note<span className="sr-only"> optional</span>
+      <textarea
+        maxLength={10000}
+        rows={5}
+        value={draft.note ?? ''}
+        onChange={(e) => setDraft({ ...draft, note: e.target.value })}
+      />
+    </label>
+  </>
+  const pageInput = <>
+    <label>
+      Linked page<span className="sr-only"> optional</span>
+      <select
+        value={draft.pageId ?? ''}
+        onChange={(e) => setDraft({ ...draft, pageId: e.target.value || undefined })}
+      >
+        <option value="">No linked page</option>
+        {pages.map((page) => (
+          <option key={page.id} value={page.id}>
+            {notebookForPage(page.notebook).name} · {titleOf(page.body)}
+          </option>
+        ))}
+      </select>
+    </label>
+  </>
+  const calendarSelect = <>
+    <label>
+      <span className={id ? undefined : 'sr-only'}>Apple Calendar</span>
+      <select
+        value={draft.calendarTarget ?? 'Joshua'}
+        onChange={(e) =>
+          setDraft({
+            ...draft,
+            calendarTarget: e.target.value as 'Joshua' | 'Family',
+          })
+        }
+      >
+        <option value="Joshua">Joshua · personal</option>
+        <option value="Family">Family · shared</option>
+      </select>
+    </label>
+  </>
+
+  const calendarName = draft.calendarTarget ?? 'Joshua'
+  const schedule = [
+    draft.date ? readableDay(draft.date) : 'Choose a date',
+    draft.endDate && draft.endDate !== draft.date ? readableDay(draft.endDate) : '',
+    draft.startTime ? clock(draft.startTime) : 'All day',
+    draft.endTime ? clock(draft.endTime) : '',
+  ].filter(Boolean).join(' · ')
+  const hasDetails = Boolean(draft.recurrence || draft.location?.trim() || draft.note?.trim() || draft.pageId)
+
   return (
-    <div className="app event-app">
+    <div className={'app event-app' + (!id ? ' event-compose' : '')}>
       <div className="statusband" />
       <main className="event-screen scroll">
         <div className={`event-wrap${editing && event ? ' event-split' : ''}`}>
@@ -230,109 +347,39 @@ export function EventScreen({
             </div>
           ) : null}
           {editing ? (
-            <form ref={formRef} className="event-form" onSubmit={(e) => void save(e)}>
+            <form ref={formRef} className="event-form" onInvalidCapture={(e) => {
+              const section = (e.target as HTMLElement).closest('details')
+              if (section) section.open = true
+            }} onSubmit={(e) => void save(e)}>
               <h1>{id ? (event?.recurrence ? 'Event series' : 'Edit event') : 'New event'}</h1>
               {id && event?.recurrence ? (
                 <p className="event-date-help">
                   Changes apply to every occurrence in this series.
                 </p>
               ) : null}
-              <label className="event-title-field">
-                Title
-                <input
-                  required
-                  maxLength={240}
-                  value={draft.title}
-                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                />
-              </label>
-              <label>
-                Start date
-                <input
-                  required
-                  type="date"
-                  value={draft.date}
-                  onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-                />
-              </label>
-              <label>
-                End date<span className="sr-only"> optional</span>
-                <input
-                  type="date"
-                  min={draft.date}
-                  value={draft.endDate ?? ''}
-                  onChange={(e) => setDraft({ ...draft, endDate: e.target.value || undefined })}
-                />
-              </label>
-              <div className="event-form-times">
-                <label>
-                  Start time<span className="sr-only"> optional</span>
-                  <input
-                    type="time"
-                    value={draft.startTime ?? ''}
-                    onChange={(e) =>
-                      setDraft({ ...draft, startTime: e.target.value || undefined })
-                    }
-                  />
-                </label>
-                <label>
-                  End time<span className="sr-only"> optional</span>
-                  <input
-                    type="time"
-                    value={draft.endTime ?? ''}
-                    onChange={(e) =>
-                      setDraft({ ...draft, endTime: e.target.value || undefined })
-                    }
-                  />
-                </label>
-              </div>
-              <EventRepeat draft={draft} onChange={setDraft} />
-              <label>
-                Location<span className="sr-only"> optional</span>
-                <input
-                  maxLength={500}
-                  value={draft.location ?? ''}
-                  onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-                />
-              </label>
-              <label>
-                Note<span className="sr-only"> optional</span>
-                <textarea
-                  maxLength={10000}
-                  rows={5}
-                  value={draft.note ?? ''}
-                  onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-                />
-              </label>
-              <label>
-                Apple Calendar
-                <select
-                  value={draft.calendarTarget ?? 'Joshua'}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      calendarTarget: e.target.value as 'Joshua' | 'Family',
-                    })
-                  }
-                >
-                  <option value="Joshua">Joshua · personal</option>
-                  <option value="Family">Family · shared</option>
-                </select>
-              </label>
-              <label>
-                Linked page<span className="sr-only"> optional</span>
-                <select
-                  value={draft.pageId ?? ''}
-                  onChange={(e) => setDraft({ ...draft, pageId: e.target.value || undefined })}
-                >
-                  <option value="">No linked page</option>
-                  {pages.map((page) => (
-                    <option key={page.id} value={page.id}>
-                      {notebookForPage(page.notebook).name} · {titleOf(page.body)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {id ? <>
+                {titleInput}
+                {dateInputs}
+                {detailInputs}
+                {calendarSelect}
+                {pageInput}
+              </> : <>
+                <div className="event-compose-title">
+                  {titleInput}
+                  <div className="event-calendar-chip" data-calendar={calendarName}>
+                    <span aria-hidden="true"><i />{calendarName}</span>
+                    {calendarSelect}
+                  </div>
+                </div>
+                <details className="event-compose-disclosure">
+                  <summary><span><strong>When</strong><small>{schedule}</small></span></summary>
+                  <div className="event-compose-fields">{dateInputs}</div>
+                </details>
+                <details className="event-compose-disclosure">
+                  <summary><span><strong>{hasDetails ? 'Event details' : 'Add details'}</strong><small>Repeat, location, note or linked page</small></span></summary>
+                  <div className="event-compose-fields">{detailInputs}{pageInput}</div>
+                </details>
+              </>}
               {notice ? (
                 <p className="event-notice" role="status">
                   {notice}
@@ -417,7 +464,7 @@ export function EventScreen({
                     className="overview-back"
                     onClick={() => navigate(to.page(linkedPage.id))}
                   >
-                    {titleOf(linkedPage.body)} <Icon name="source" />
+                    {titleOf(linkedPage.body)}
                   </button>
                 ) : (
                   <button

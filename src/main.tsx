@@ -18,6 +18,7 @@ import { trackViewport } from './lib/viewport'
 import { startSync } from './sync/engine'
 import { startWeather } from './weather/store'
 
+document.documentElement.classList.add('icon-study', 'original-companion', 'study08-lettering')
 trackViewport()
 
 /* The colour in index.html is there for whatever the system reads before any
@@ -85,3 +86,6 @@ import './styles/notebooks.css'
 import './styles/rooms.css'
 /* Last: the note section is one black sheet (December 3). */
 import './styles/black-sheet.css'
+
+import './styles/field-calendar.css'
+import './styles/field-icon-design.css'

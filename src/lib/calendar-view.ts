@@ -20,3 +20,24 @@ export function stepCalendarMonth(by: number) { showCalendarMonth(stepMonth(view
 export function useCalendarView() {
   return useSyncExternalStore(fn => { listeners.add(fn); return () => { listeners.delete(fn) } }, () => view)
 }
+
+
+// Session-only: a lens changes presentation, not calendar visibility or data.
+export type CalendarLens = 'heat' | 'month' | 'week'
+let lens: CalendarLens | undefined
+export const getCalendarLens = (): CalendarLens =>
+  lens ?? (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches ? 'month' : 'heat')
+const lensListeners = new Set<() => void>()
+export function setCalendarLens(next: CalendarLens) {
+  lens = next
+  lensListeners.forEach(fn => fn())
+}
+export function useCalendarLens() {
+  return useSyncExternalStore(fn => { lensListeners.add(fn); return () => { lensListeners.delete(fn) } }, getCalendarLens)
+}
+export const calendarLenses = [
+  ['heat', 'Heatmap', 'heatmap'],
+  ['month', 'Full month', 'calendar'],
+  ['week', 'Week', 'week'],
+  ['day', 'Day agenda', 'list'],
+] as const

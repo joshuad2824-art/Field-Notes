@@ -13,44 +13,6 @@
   vertical-align: middle;
 }
 
-/* ── quick note: the notebook it files into, by name ─────────────────── */
-.quick-note-books {
-  gap: 6px;
-}
-.quick-note-books label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  height: auto;
-  min-height: 36px;
-  padding: 6px 12px 6px 10px;
-  border-radius: 18px;
-  border: 1px solid #f6f3ec2e;
-  font: 500 13px/1.2 var(--font-ui);
-  color: #e9e6df;
-}
-.quick-note-books i {
-  width: 10px;
-  height: 10px;
-  flex: none;
-}
-.quick-note-books input:checked + i {
-  box-shadow: 0 0 0 1px #f6f3ec;
-}
-.quick-note-books label:has(input:checked) {
-  background: #f6f3ec;
-  border-color: #f6f3ec;
-  color: #0c2223;
-}
-.quick-note-books label:has(input:focus-visible) {
-  outline: 2px solid #e5d5ba;
-  outline-offset: 2px;
-}
-.quick-note-books input:focus-visible + i {
-  outline: none;
-}
-
 /* ── the Reminders room ──────────────────────────────────────────────── */
 .reminders-room {
   padding-bottom: var(--pill-lane, 112px);
@@ -571,26 +533,6 @@
   .redesign-application .board-screen .today-board > :is(.board-siena, .board-coming) {
     align-self: stretch;
   }
-}
-
-/* ── the page menu: Share and Copy, by name ───────────────────────────── */
-button.sheet-item.sheet-named-action {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 12px 20px;
-  width: 100%;
-}
-.sheet-named-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.sheet-named-action .fn-icon {
-  width: 20px;
-  height: 20px;
-  flex: none;
 }
 
 /* ── Undo, beside the pill ───────────────────────────────────────────── */

@@ -257,10 +257,10 @@ export function RemindersScreen() {
 
         <nav className="reminders-foot" aria-label="Elsewhere">
           <RouteLink href={to.archive()}>
-            <Icon name="restore" /> Archive
+            Archive
           </RouteLink>
           <RouteLink href={to.notebookDesk(ST_JOHN_NOTEBOOK)}>
-            <Icon name="notebook" /> St. John{workOpen ? ` · ${workOpen} open` : ''}
+            St. John{workOpen ? ` · ${workOpen} open` : ''}
           </RouteLink>
         </nav>
       </main>

@@ -132,6 +132,7 @@ export function parentOf(route: Route, ctx: UpContext = {}): string | null {
     case 'review':
       return to.page(route.id)
     case 'notebook':
+      if (route.notebook === ST_JOHN_NOTEBOOK) return to.notebookDesk(route.notebook)
       return route.list ? to.workshop() : to.overview()
     case 'notebook-desk':
       return to.overview()
@@ -251,6 +252,7 @@ export const to = {
   notebook: (id: string) => `/n/${id}`,
   notebookPages: (id: string) => `/n/${encodeURIComponent(id)}/pages`,
   notebookDesk: (id: string) => `/n/${encodeURIComponent(id)}/desk`,
+  notebookReadingHome: (id: string) => id === ST_JOHN_NOTEBOOK ? `/n/${encodeURIComponent(id)}/pages` : `/n/${id}`,
   notebookHome: (id: string) => id === ST_JOHN_NOTEBOOK ? `/n/${encodeURIComponent(id)}/desk` : `/n/${id}`,
   page: (id: string) => `/p/${id}`,
   review: (id: string) => `/review/${id}`,

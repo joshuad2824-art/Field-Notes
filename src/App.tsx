@@ -145,7 +145,7 @@ function Screen({ route, remembered }: { route: Route; remembered: string }) {
     case 'day':
       return <DayScreen key={route.iso} iso={route.iso} notebook={remembered} />
     case 'calendar':
-      return <CalendarScreen key={route.month ?? 'now'} month={route.month} notebook={remembered} />
+      return <CalendarScreen month={route.month} notebook={remembered} />
     case 'trash':
       return <TrashScreen />
     case 'settings':

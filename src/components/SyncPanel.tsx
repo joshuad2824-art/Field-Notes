@@ -208,7 +208,7 @@ export function SyncPanel() {
           aria-label="First device"
           title="First device"
         >
-          <Icon name="new-page" /> First device
+          First device
         </button>
         <button
           className={`btn caps${mode === 'join' ? ' on' : ''}`}
@@ -216,7 +216,7 @@ export function SyncPanel() {
           aria-label="Already has it"
           title="Already has it"
         >
-          <Icon name="link" /> Pair this device
+          Pair this device
         </button>
       </div>
 
