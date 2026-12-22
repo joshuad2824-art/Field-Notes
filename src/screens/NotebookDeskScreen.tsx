@@ -95,10 +95,10 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
     filter === 'all' ? sections.active : filter === 'due' ? sections.due : sections.upcoming
   const featured = sections.briefs[0]
   return (
-    <div className="app fn-app notebook-desk-app">
+    <div className={`app fn-app notebook-desk-app${work ? ' st-john-desk' : ''}`}>
       <main className="notebook-desk scroll">
         <div className="notebook-desk-wrap">
-          <DeskHeader title={book?.name ?? 'Notebook desk'} notebook={notebook} />
+          <DeskHeader title={book?.name ?? 'Notebook desk'} notebook={notebook} showPages={work && !!book} />
           {!book ? (
             <p className="work-empty">
               This notebook isn’t available on this device yet.{' '}
@@ -208,8 +208,7 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                         >
                           {wholeSchedule
                             ? 'Show less'
-                            : `${laterDays.length} more ${laterDays.length === 1 ? 'day' : 'days'} · ${laterCount} ${laterCount === 1 ? 'event' : 'events'}`}{' '}
-                          <Icon name="forward" />
+                            : `${laterDays.length} more ${laterDays.length === 1 ? 'day' : 'days'} · ${laterCount} ${laterCount === 1 ? 'event' : 'events'}`}
                         </button>
                       ) : null}
                     </section>
@@ -277,7 +276,7 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                         className="work-show-more"
                         onClick={() => setVisibleActions(selected.length)}
                       >
-                        Show all {selected.length} reminders <Icon name="forward" />
+                        Show all {selected.length} reminders
                       </button>
                     ) : null}
                   </section>
@@ -298,7 +297,6 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                         <span className="work-eyebrow">02 / The latest word</span>
                         <h2 id="work-brief-heading">From Siena</h2>
                       </div>
-                      <Icon name="from-siena" />
                     </RouteLink>
                     {featured ? (
                       <>
@@ -322,7 +320,7 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                       <div>
                         <span className="work-eyebrow">Keep within reach</span>
                         <h2 id="work-notes-heading">
-                          <RouteLink href={to.notebook(notebook)} aria-label="From your notebook — all pages" title="All pages">
+                          <RouteLink href={work ? to.notebookPages(notebook) : to.notebook(notebook)} aria-label="From your notebook — all pages" title="All pages">
                             From your notebook
                           </RouteLink>
                         </h2>
@@ -332,7 +330,7 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                       className="work-search"
                       type="search"
                       aria-label="Find a notebook page"
-                      placeholder="Find a page…"
+                      placeholder="Find a page"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                     />
@@ -357,9 +355,6 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                               ? 'Open this page for its details.'
                               : snippetOf(page.body)}
                           </p>
-                          <span className="work-note-open">
-                            <Icon name="forward" />
-                          </span>
                         </RouteLink>
                       ))}
                     </div>
@@ -387,7 +382,6 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                               <strong>{label}</strong>
                               <small>{description}</small>
                             </span>
-                            <Icon name="source" />
                           </a>
                         ))}
                       </div>

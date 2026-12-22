@@ -66,8 +66,5 @@ export function applyTheme(color?: string) {
     document.documentElement.style.setProperty(`--th-${key}`, value)
 }
 
-/* The darkest depth of a colour — the gutter beside the timeline and the
-   ground Today's tiles stand on (December 2026). Matches --tp-gutter. */
-export function gutterOf(color?: string) {
-  return mix(themeRamp(color).deep, '#000000', 0.72)
-}
+/* Keep the system canvas in step with --tp-gutter in timepage.css. */
+export const APP_CANVAS = '#000000'

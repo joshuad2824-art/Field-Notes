@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { workEvents, useWorkCalendar } from '../work-calendar/calendar'
 import { familyEvents, useFamilyAgenda } from '../davis/calendar'
 import { appleEvents, useAppleCalendar } from '../apple/calendar'
@@ -27,7 +28,7 @@ export function CalendarPanel({ large = false }: { large?: boolean }) {
   const { month, year } = monthParts(view.month)
   const step = (by: number) => { const next = stepMonth(view.month, by); showCalendarMonth(next); if (location.pathname.startsWith('/calendar')) navigate(to.calendar(next), { replace: true }) }
   return <section className={`fn-reference-calendar${large ? ' fn-calendar-large calendar-month-panel' : ''}`} aria-label={large ? 'Month calendar' : 'Sidebar calendar'}>
-    <div className="fn-reference-top"><span className="fn-calendar-weekday">{new Intl.DateTimeFormat([], { weekday: 'long' }).format(date)}</span><div className="fn-calendar-month-controls"><button aria-label="The month before" title="The month before" onClick={() => step(-1)}>‹</button><button aria-label="The month after" title="The month after" onClick={() => step(1)}>›</button></div></div>
+    <div className="fn-reference-top"><span className="fn-calendar-weekday">{new Intl.DateTimeFormat([], { weekday: 'long' }).format(date)}</span><div className="fn-calendar-month-controls"><button aria-label="The month before" title="The month before" onClick={() => step(-1)}><Icon name="back" /></button><button aria-label="The month after" title="The month after" onClick={() => step(1)}><Icon name="forward" /></button></div></div>
     {large ? <div className="fn-reference-date"><span className="fn-calendar-big-day">{date.getDate()}</span><div><h2>{month}</h2><span>{year}</span></div></div> : <RouteLink className="fn-reference-date rail-datum" href={to.calendar(view.month)} aria-label="Open full calendar"><span className="fn-calendar-big-day rail-numeral">{date.getDate()}</span><div><h2>{month}</h2><span>{year}</span></div></RouteLink>}
     <div className={large ? 'calendar-grid' : 'rail-month'}><MonthGrid month={view.month} written={written} events={events} selected={view.selected} onPick={iso => { selectCalendarDate(iso); navigate(to.day(iso)) }} /></div>
     <div className="fn-reference-key"><span><i aria-hidden="true" />Days with writing</span><button aria-label="Return to today" title="Return to today" onClick={() => { selectCalendarDate(isoDay()); if (location.pathname.startsWith('/calendar')) navigate(to.calendar(isoDay().slice(0, 7)), { replace: true }) }}>↺</button></div>

@@ -20,7 +20,7 @@
   --tp-head: 'Archivo Wide', 'Archivo', sans-serif;
   --tp-ink: #f6f3ec;
   --tp-quiet: color-mix(in srgb, var(--th-soft) 62%, transparent);
-  --tp-gutter: color-mix(in srgb, var(--th-deep) 28%, #000);
+  --tp-gutter: #000; /* Pure black canvas; raised surfaces still use the theme. */
   --tp-band: var(--th-base);
   --tp-band-alt: color-mix(in srgb, var(--th-base) 86%, #000);
   --tp-tile: color-mix(in srgb, var(--th-wash) 78%, #000);
@@ -142,7 +142,7 @@
   opacity: 0.5;
 }
 
-/* Back to today: a quiet round chevron above the pill, pointing the way. */
+/* Back to today: a quiet round control above the pill, pointing the way. */
 .redesign-application .agenda-to-today {
   position: absolute;
   bottom: calc(var(--pill-lane) + 6px);
@@ -696,7 +696,7 @@
     display: none;
   }
 }
-/* The chevron back to today centres on the timeline between the columns. */
+/* The shortcut back to today centres on the timeline between the columns. */
 .redesign-application .agenda-layout.is-docked .agenda-to-today {
   left: calc(var(--dock-w) + (100% - var(--dock-w)) / 2 - 22px);
 }

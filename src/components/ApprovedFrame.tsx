@@ -3,7 +3,7 @@ import { useMediaQuery } from '../lib/media'
 import { firstNotebookId, notebookOf, isWorkshopNotebook } from '../lib/notebooks'
 import { setSettings, useSettings } from '../lib/settings'
 import { navigate, parentOf, to, up, useRoute, type Route } from '../lib/router'
-import { showCalendarMonth, selectCalendarDate, useCalendarView } from '../lib/calendar-view'
+import { showCalendarMonth, selectCalendarDate, useCalendarView, useCalendarLens, setCalendarLens, calendarLenses } from '../lib/calendar-view'
 import { createPage, getPage, livePages } from '../lib/db'
 import { getEvent } from '../lib/events'
 import { collectWeek, lastWeekAt } from '../lib/journal'
@@ -11,7 +11,7 @@ import { isoDay } from '../lib/format'
 import { JOURNAL_NOTEBOOK } from '../lib/model'
 import { useLive } from '../lib/useLive'
 import { closeTop, useDismiss } from '../lib/dismiss'
-import { applyTheme, coverColor, gutterOf } from '../lib/theme'
+import { applyTheme, coverColor, APP_CANVAS } from '../lib/theme'
 import { EventCard } from './EventCard'
 import { closeEventCard } from '../lib/event-card'
 import { AskSiena } from './AskSiena'
@@ -25,7 +25,7 @@ import { setEdgeColor } from '../lib/themecolor'
 import { SyncMark } from './SyncMark'
 import { useKeyboardOpen } from '../lib/viewport'
 import { AFTER_SCROLL_MS, HOLD_MS, REACH_PX, SETTLE_MS, travel, type Travel } from '../lib/pill-scroll'
-import { ColorTray, ColorsGlyph } from './ColorTray'
+import { ColorTray } from './ColorTray'
 
 /* What a screen can ask of the frame: the back rooms and the quick note live
    here, once, rather than in every screen that offers them. */
@@ -56,7 +56,8 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     settings = useSettings(),
     keyboard = useKeyboardOpen(),
     route = useRoute(),
-    calendar = useCalendarView()
+    calendar = useCalendarView(),
+    lens = useCalendarLens()
   const [asking, setAsking] = useState(false),
     [manage, setManage] = useState<{ focus?: string } | null>(null),
     [colors, setColors] = useState(false),
@@ -67,6 +68,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     [undoable, setUndoable] = useState<{ text: string; undo: () => void } | null>(null),
     [chooserAt, setChooserAt] = useState<{ left: number; bottom: number } | null>(null),
     [expanded, setExpanded] = useState(false),
+    [calendarMenu, setCalendarMenu] = useState(false),
     [shelf, setShelf] = useState<{ left: number; bottom: number } | null>(null),
     [resting, setResting] = useState(false)
   const swipe = useRef<{ y: number; raised: boolean } | null>(null)
@@ -77,6 +79,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   }, [route.name])
   const addRef = useRef<HTMLButtonElement>(null)
   const navRef = useRef<HTMLElement>(null)
+  const calendarTrigger = useRef<HTMLButtonElement>(null)
+  const calendarChoices = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (calendarMenu) calendarChoices.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
+  }, [calendarMenu])
   const pageId = route.name === 'page' || route.name === 'plan' || route.name === 'review' ? route.id : ''
   const page = useLive(() => (pageId ? getPage(pageId) : Promise.resolve(undefined)), [pageId], undefined)
   const eventId = route.name === 'event' ? route.id : ''
@@ -110,11 +117,9 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     setEdgeColor(
       ['workshop', 'plans', 'plan'].includes(route.name)
         ? '#2A2622'
-        : ['calendar', 'day'].includes(route.name)
-          ? coverColor(themeColor)
-          : appColored
-            ? gutterOf(themeColor)
-            : '#001011',
+        : appColored
+          ? APP_CANVAS
+          : '#001011',
     )
   }, [themeColor, route.name, appColored])
   useEffect(() => {
@@ -122,6 +127,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     closeEventCard()
     setChooser(false)
     setExpanded(false)
+    setCalendarMenu(false)
     setShelf(null)
     if (route.name === 'calendar' && route.month) showCalendarMonth(route.month)
     if (route.name === 'day') selectCalendarDate(route.iso)
@@ -132,7 +138,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     pageHome: page
       ? isWorkshopNotebook(page.notebook)
         ? to.workshop()
-        : to.notebookHome(page.notebook)
+        : to.notebookReadingHome(page.notebook)
       : undefined,
     eventDate: event?.date,
   })
@@ -238,7 +244,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
      holds for half a second before a scroll may reverse it. The rules are in
      lib/pill-scroll.ts, where the reasons are. What is left here is only the
      wiring: which events count, and what counts as quiet. */
-  const held = chooser || expanded || !!shelf
+  const held = chooser || expanded || calendarMenu || !!shelf
   const heldRef = useRef(held)
   heldRef.current = held
   const recededRef = useRef(receded)
@@ -369,6 +375,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
 
   useDismiss(chooser, () => setChooser(false))
   useDismiss(expanded, () => setExpanded(false))
+  const closeCalendarMenu = () => {
+    setCalendarMenu(false)
+    calendarTrigger.current?.focus()
+  }
+  useDismiss(calendarMenu, closeCalendarMenu)
   useDismiss(!!shelf, () => setShelf(null))
   useDismiss(colors, () => setColors(false))
   useEffect(() => {
@@ -396,25 +407,25 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     manage: (focus) => setManage({ focus }),
   }
   const shownBook = routeBook ?? notebook
-  const here = rooms.find((d) => d.active)
   /* ← keeps its slot on every route, and is a mark only where there is
      somewhere up to go. */
   const showUp = !!parent
 
-  /* One pill at every width (October 14): ← · the room you are in, by name,
-     with a caret · +. The room's mark says where you are and that it opens:
-     the room's name (a notebook's own name inside one) and a small caret. */
-  const roomName =
-    here?.label === 'Notebooks' && routeBook
-      ? (notebookOf(routeBook)?.name ?? 'Notebooks')
-      : (here?.label ??
-        ({ search: 'Search', settings: 'Settings', trash: 'Trash', archive: 'Archive', theology: 'Theology', 'theology-reference': 'Theology', doctrine: 'Daily Doctrine', devotional: 'Devotional', tag: 'Tag' } as Record<string, string>)[route.name] ??
-        'Rooms')
+  const currentLens = route.name === 'day' ? 'day' : lens
+  const lensIcon = calendarLenses.find(([id]) => id === currentLens)?.[2] ?? 'calendar'
+  const pickCalendarView = (picked: (typeof calendarLenses)[number][0]) => {
+    closeCalendarMenu()
+    if (picked === 'day') {
+      if (route.name !== 'day') navigate(to.day(calendar.selected))
+    } else {
+      setCalendarLens(picked)
+      if (route.name !== 'calendar') navigate(to.calendar(calendar.month))
+    }
+  }
 
   /* The back rooms, under the rooms in the pill's one sheet. */
   const backRooms = (close: () => void) => [
     <RouteLink key="search" href={to.search()} onClick={close}>
-      <Icon name="search" />
       Search
     </RouteLink>,
     <button
@@ -424,7 +435,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         setColors(true)
       }}
     >
-      <ColorsGlyph />
       Colors
     </button>,
     <button
@@ -434,7 +444,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         setManage({})
       }}
     >
-      <Icon name="manage-notebooks" />
       Manage notebooks
     </button>,
     <button
@@ -444,16 +453,13 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
         setAsking(true)
       }}
     >
-      <Icon name="from-siena" />
       Ask Siena
     </button>,
-    <RouteLink key="archive" href={to.archive()} onClick={close}><Icon name="restore" />Archive</RouteLink>,
+    <RouteLink key="archive" href={to.archive()} onClick={close}>Archive</RouteLink>,
     <RouteLink key="trash" href={to.trash()} onClick={close}>
-      <Icon name="trash" />
       Trash
     </RouteLink>,
     <RouteLink key="settings" href={to.settings()} onClick={close}>
-      <Icon name="settings" />
       Settings
     </RouteLink>,
   ]
@@ -462,6 +468,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     const r = navRef.current?.getBoundingClientRect()
     setChooser(false)
     setExpanded(false)
+    setCalendarMenu(false)
     setShelf(r ? { left: r.left + r.width / 2, bottom: innerHeight - r.top + 12 } : { left: innerWidth / 2, bottom: 96 })
   }
   /* Notebooks from inside a notebook opens the shelf rather than reopening
@@ -473,6 +480,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
       return
     }
     setExpanded(false)
+    setCalendarMenu(false)
   }
 
   return (
@@ -519,7 +527,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
           <>
             <nav
               ref={navRef}
-              className={`floating-nav steady${receded ? ' receded' : ''}${resting ? ' resting' : ''}${quick ? ' above-quick' : ''} compact${expanded ? ' expanded' : ''}`}
+              className={`floating-nav steady${receded ? ' receded' : ''}${resting ? ' resting' : ''}${quick ? ' above-quick' : ''} compact dock-navigation${expanded ? ' expanded' : ''}`}
               aria-label="Primary navigation"
               onFocus={() => {
                 setReceded(false)
@@ -536,6 +544,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                 s.raised = true
                 setChooser(false)
                 setShelf(null)
+                setCalendarMenu(false)
                 setExpanded(true)
               }}
               onPointerUp={() => {
@@ -549,32 +558,30 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                 swipe.current = null
               }}
             >
-              {showUp ? (
-                <button className="pill-up" onClick={goUp} aria-label="Up" title="Up — ⌘↑">
-                  <Icon name="back" />
-                </button>
-              ) : (
-                <span className="pill-up pill-void" aria-hidden="true" />
-              )}
-              {/* The pill is three marks: up, the room you are in — named, with a
-                  caret — and +. The room's mark raises one sheet holding every
-                  room and every back room. */}
-              <button
-                className={`pill-room${here ? ' active' : ''}`}
-                aria-label={`${roomName} — go to`}
-                aria-haspopup="dialog"
-                aria-expanded={expanded}
-                onClick={() => {
-                  setChooser(false)
-                  setShelf(null)
-                  setExpanded(!expanded)
-                }}
-              >
-                <span className="pill-room-name">{roomName}</span>
-                <svg className="pill-room-caret" viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M3 7.5 6 4.5 9 7.5" />
-                </svg>
-              </button>
+              <div className="dock-rooms">
+                {rooms.slice(0, 2).map(d => <RouteLink key={d.label} href={d.href}
+                  title={d.label} aria-label={d.label} aria-current={d.active ? 'page' : undefined}
+                  onClick={e => roomTap(e, d)}><Icon name={d.icon} /></RouteLink>)}
+              </div>
+              <div className="dock-context">
+                {showUp && !['calendar', 'overview', 'shelf'].includes(route.name) && (
+                  <button className="pill-up" onClick={goUp} aria-label="Up" title="Up"><Icon name="back" /></button>
+                )}
+                {route.name === 'calendar' || route.name === 'day' ? (
+                  <button ref={calendarTrigger} type="button" className="dock-calendar-active" aria-label="Calendar views"
+                    aria-controls={calendarMenu ? 'dock-calendar-views' : undefined} aria-expanded={calendarMenu}
+                    title="Calendar views" onClick={() => {
+                      setChooser(false); setShelf(null); setExpanded(false); setCalendarMenu(!calendarMenu)
+                    }}><Icon name={lensIcon} /></button>
+                ) : (
+                  <RouteLink href={rooms[2].href} aria-label="Calendar" title="Calendar"
+                    aria-current={calendarView ? 'page' : undefined} onClick={e => roomTap(e, rooms[2])}><Icon name="calendar" /></RouteLink>
+                )}
+                <button className="pill-room" type="button" aria-label="More" aria-haspopup="dialog" aria-expanded={expanded}
+                  title="More" onClick={() => {
+                    setChooser(false); setShelf(null); setCalendarMenu(false); setExpanded(!expanded)
+                  }}><Icon name="more" /></button>
+              </div>
               {plus.kind === 'off' ? (
                 <button className="pill-add" aria-label="Add" aria-disabled="true" onClick={() => {}}>
                   <Icon name="add" />
@@ -593,6 +600,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                   onClick={() => {
                     setShelf(null)
                     setExpanded(false)
+                    setCalendarMenu(false)
                     const r = navRef.current?.getBoundingClientRect()
                     if (r) setChooserAt({ left: r.left + r.width / 2, bottom: innerHeight - r.top + 12 })
                     setChooser(!chooser)
@@ -606,6 +614,18 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                 </button>
               )}
             </nav>
+            {calendarMenu && (
+              <>
+                <button className="nav-menu-scrim dock-calendar-scrim" aria-label="Close calendar views"
+                  tabIndex={-1} onClick={closeCalendarMenu} />
+                <nav ref={calendarChoices} id="dock-calendar-views" className="field-calendar-tools dock-calendar-views" aria-label="Calendar views">
+                  {calendarLenses.map(([id, label, icon]) => (
+                    <button key={id} type="button" aria-label={label} title={label}
+                      aria-pressed={currentLens === id} onClick={() => pickCalendarView(id)}><Icon name={icon} /></button>
+                  ))}
+                </nav>
+              </>
+            )}
             {expanded ? (
               <>
                 <button
@@ -622,11 +642,11 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                         className={`${d.active ? 'active ' : ''}pill-${d.label.toLowerCase().replace(' ', '-')}`}
                         href={d.href}
                         aria-label={d.label}
+                        title={d.label}
                         aria-current={d.active ? 'page' : undefined}
                         onClick={(e) => roomTap(e, d)}
                       >
                         <Icon name={d.icon} />
-                        <span aria-hidden="true">{d.label === 'From Siena' ? 'Siena' : d.label}</span>
                       </RouteLink>
                     ))}
                   </nav>
@@ -685,7 +705,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                   newPage(notebook)
                 }}
               >
-                <Icon name="new-page" />
                 <strong>Page</strong>
                 <small>
                   <i style={{ background: coverColor(chooserBook?.color) }} />
@@ -700,7 +719,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                   navigate(to.newEvent(isoDay()))
                 }}
               >
-                <Icon name="calendar" />
                 <strong>Event</strong>
                 <small>today</small>
               </button>
@@ -712,7 +730,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
                   setQuick(true)
                 }}
               >
-                <Icon name="edit" />
                 <strong>Quick note</strong>
                 <small>file later</small>
               </button>

@@ -8,6 +8,7 @@ import { JOURNAL_NOTEBOOK, type Page, snippetOf, titleOf, wordCount } from '../l
 import { notebookForPage } from '../lib/notebooks'
 import { navigate, to } from '../lib/router'
 import { resetEdgeColor, setEdgeColor, surfaceColor } from '../lib/themecolor'
+import { coverColor } from '../lib/theme'
 import { WeatherLine } from './WeatherLine'
 import { useLive } from '../lib/useLive'
 
@@ -82,7 +83,7 @@ export function PageList({
   }
 
   return (
-    <div className={`listcol${railShown ? ' rail-shown' : ''}`} ref={colRef}>
+    <div className={`listcol${railShown ? ' rail-shown' : ''}`} ref={colRef} style={{ '--notebook-cover': coverColor(book.color) } as React.CSSProperties}>
       {compact ? (
         <div className="list-masthead">
           <span className="list-numeral">{day}</span>

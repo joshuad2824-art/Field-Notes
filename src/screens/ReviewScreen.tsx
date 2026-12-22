@@ -46,7 +46,7 @@ export function ReviewScreen({ id }: { id: string }) {
   }
 
   return <div className="app"><div className="statusband" /><main className="review-screen scroll"><div className="review-wrap">
-    <button className="overview-back" onClick={() => navigate(to.page(id))} aria-label="‹ Page" title="‹ Page"><Icon name="back" /></button>
+    <button className="overview-back" onClick={() => navigate(to.page(id))} aria-label="Back to page" title="Back to page"><Icon name="back" /></button>
     {page ? <>
       <span className="section-label">Work with Siena</span>
       <h1>{titleOf(page.body)}</h1>

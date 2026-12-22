@@ -1,7 +1,7 @@
 import { WorkCalendar } from '../components/WorkCalendar'
 import { WidgetPanel } from '../widgets/WidgetPanel'
-import { ColorTray, ColorsGlyph } from '../components/ColorTray'
-import { COLOR_NAMES } from '../lib/theme'
+import { ColorTray } from '../components/ColorTray'
+import { COLOR_NAMES, colorName, themeRamp } from '../lib/theme'
 import { COVER_COLORS } from '../lib/model'
 import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
@@ -50,6 +50,9 @@ function importLine(r: ImportReport): string {
 export function SettingsScreen() {
   const settings = useSettings()
   const [colors, setColors] = useState(false)
+  const [specimen, setSpecimen] = useState<'calendar' | 'notebook'>('calendar')
+  const tint = settings.calendarColor || undefined
+  const ramp = tint ? themeRamp(tint) : undefined
   /* Every notebook here, the journal included: a backup that leaves out the
      one notebook nothing else can rebuild is not a backup. */
   const books = useAllNotebooks()
@@ -149,40 +152,80 @@ export function SettingsScreen() {
 
       <div className="scroll">
         <nav className="settings-index" aria-label="Settings sections">
+          <a href="#settings-colors">
+            Appearance
+          </a>
           <a href="#settings-sync">
-            <Icon name="refresh" />
             Sync
           </a>
           <a href="#settings-weather">
-            <Icon name="circle" />
             Weather
           </a>
           <a href="#settings-widgets">
-            <Icon name="overview" />
             Widgets
           </a>
           <a href="#settings-appearance">
-            <Icon name="edit" />
-            New pages
-          </a>
-          <a href="#settings-colors">
-            <ColorsGlyph />
-            Colors
+            Notebook pages
           </a>
           <a href="#settings-calendar">
-            <Icon name="calendar" />
-            Calendar
+            Calendars
           </a>
           <a href="#settings-siena">
-            <Icon name="from-siena" />
             Siena
           </a>
           <a href="#settings-backup">
-            <Icon name="download" />
             Backup
           </a>
         </nav>
         <div className="panel-card settings-sections">
+          <section id="settings-colors" className="settings-card">
+            <h2>Appearance</h2>
+            <div className="field-specimen-controls" aria-label="Appearance preview">
+              <button type="button" aria-label="Calendar preview" title="Calendar preview"
+                aria-pressed={specimen === 'calendar'} onClick={() => setSpecimen('calendar')}><Icon name="calendar" /></button>
+              <button type="button" aria-label="Notebook preview" title="Notebook preview"
+                aria-pressed={specimen === 'notebook'} onClick={() => setSpecimen('notebook')}><Icon name="notebook" /></button>
+            </div>
+            {specimen === 'calendar' ? (
+              <div className="field-specimen-calendar" aria-label="Sample calendar">
+                <span>Tuesday</span><strong style={{ color: ramp?.soft }}>23</strong>
+                <span className="field-specimen-event" style={{ background: ramp?.deep }}><b>9:30</b> Morning workshop</span>
+              </div>
+            ) : (
+              <div className="field-specimen-notebook" aria-label="Sample notebook page" data-stock={settings.stock} data-pen={settings.pen}>
+                <span>Field Notes</span><strong>The first morning</strong><span>Start with one good idea.</span>
+              </div>
+            )}
+            <h3 className="settings-subhead">App color <span className="field-color-choice">{tint ? colorName(tint) : 'Follow notebook'}</span></h3>
+            <div className="calendar-swatches" role="radiogroup" aria-label="App color">
+              <button
+                role="radio"
+                aria-checked={settings.calendarColor === ''}
+                className="calendar-swatch follow"
+                onClick={() => setSettings({ calendarColor: '' })}
+                title="Follow the notebook"
+              >
+                <span aria-hidden="true" />
+                <small>Follow notebook</small>
+              </button>
+              {COVER_COLORS.map((c, i) => (
+                <button
+                  key={c}
+                  role="radio"
+                  aria-checked={settings.calendarColor.toLowerCase() === c.toLowerCase()}
+                  className="calendar-swatch"
+                  onClick={() => setSettings({ calendarColor: c })}
+                  title={COLOR_NAMES[i]}
+                >
+                  <span aria-hidden="true" style={{ background: c }} />
+                  <small>{COLOR_NAMES[i]}</small>
+                </button>
+              ))}
+            </div>
+            <button className="cream-button" onClick={() => setColors(true)}>
+              Notebook cover
+            </button>
+          </section>
           <section id="settings-sync" className="settings-card">
             <SyncPanel />
           </section>
@@ -193,7 +236,7 @@ export function SettingsScreen() {
             <WidgetPanel />
           </section>
           <section id="settings-appearance" className="settings-card">
-            <h2>New pages</h2>
+            <h2>Notebook pages</h2>
             <div className="actions">
               <button
                 className={`btn caps${settings.stock === 'night' ? ' on' : ''}`}
@@ -230,7 +273,7 @@ export function SettingsScreen() {
                 aria-label="Whole shelf"
                 title="Whole shelf"
               >
-                <Icon name="download" /> Export everything
+                Export everything
               </button>
               {books.map((book) => (
                 <button
@@ -253,7 +296,7 @@ export function SettingsScreen() {
                 title="Import files"
                 onClick={() => filesRef.current?.click()}
               >
-                <Icon name="upload" /> Import files
+                Import files
               </button>
               <input
                 ref={filesRef}
@@ -282,39 +325,6 @@ export function SettingsScreen() {
                 {imported}
               </p>
             ) : null}
-          </section>
-          <section id="settings-colors" className="settings-card">
-            <h2>Colors</h2>
-            <button className="cream-button" onClick={() => setColors(true)}>
-              <ColorsGlyph />
-              Choose a cover
-            </button>
-            <h3 className="settings-subhead">App color</h3>
-            <div className="calendar-swatches" role="radiogroup" aria-label="App color">
-              <button
-                role="radio"
-                aria-checked={settings.calendarColor === ''}
-                className="calendar-swatch follow"
-                onClick={() => setSettings({ calendarColor: '' })}
-                title="Follow the notebook"
-              >
-                <span aria-hidden="true" />
-                <small>Follow notebook</small>
-              </button>
-              {COVER_COLORS.map((c, i) => (
-                <button
-                  key={c}
-                  role="radio"
-                  aria-checked={settings.calendarColor.toLowerCase() === c.toLowerCase()}
-                  className="calendar-swatch"
-                  onClick={() => setSettings({ calendarColor: c })}
-                  title={COLOR_NAMES[i]}
-                >
-                  <span aria-hidden="true" style={{ background: c }} />
-                  <small>{COLOR_NAMES[i]}</small>
-                </button>
-              ))}
-            </div>
           </section>
           <section id="settings-calendar" className="settings-card">
             <CalendarToggles />

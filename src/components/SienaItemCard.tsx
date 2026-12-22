@@ -75,7 +75,7 @@ export function SienaItemCard({ item, paper = false, journal = false, column = f
       {item.dueAt ? <p className="siena-item-due"><DueLabel at={item.dueAt} completed={Boolean(item.completedAt)} /></p> : null}
       <div className="siena-item-foot">
         {journal ? <time dateTime={new Date(item.created).toISOString()}>{date}</time> : null}
-        <label className="siena-notebook-control"><Icon name="notebook" /><select aria-label={`Notebook for ${item.title ?? labels[item.type]}`} value={item.notebook ?? ''} disabled={filing} onChange={event => void file(event.target.value)}><option value="">Unfiled</option>{item.notebook && !books.some(book => book.id === item.notebook) ? <option value={item.notebook}>Previous notebook</option> : null}{books.map(book => <option key={book.id} value={book.id}>{book.name}</option>)}</select></label>
+        <label className="siena-notebook-control"><select aria-label={`Notebook for ${item.title ?? labels[item.type]}`} value={item.notebook ?? ''} disabled={filing} onChange={event => void file(event.target.value)}><option value="">Unfiled</option>{item.notebook && !books.some(book => book.id === item.notebook) ? <option value={item.notebook}>Previous notebook</option> : null}{books.map(book => <option key={book.id} value={book.id}>{book.name}</option>)}</select></label>
         {sourceLink}
         <span className="grow" />
         {item.completedAt ? <span className="siena-seen">Completed {new Intl.DateTimeFormat([], { dateStyle: 'medium' }).format(new Date(item.completedAt))}</span> : (

@@ -177,6 +177,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
           docked={docked}
           open={monthOpen}
           around={focusDay}
+          selectedDay={selected}
           onClose={() => setMonthOpen(false)}
           onGo={goTo}
           onOpen={(day) => {
@@ -297,7 +298,7 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
             title="Back to today"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 14.5 12 8.5l6 6" />
+              <path d="M12 19V5M7 10l5-5 5 5" />
             </svg>
           </button>
         ) : null}

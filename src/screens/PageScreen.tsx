@@ -86,7 +86,7 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
   const [menu, setMenu] = useState(false)
   /* Find in page: open, and what it opened with (a selected word, if any). */
   const [finding, setFinding] = useState<{ initial: string } | null>(null)
-  /* What ⋯ → Share hands over, made ready when the menu opens (share.ts). */
+  /* What Page options → Share hands over, made ready when the menu opens (share.ts). */
   const [shareWhole, setShareWhole] = useState<SharePayload | null>(null)
   const [shareSome, setShareSome] = useState<SharePayload | null>(null)
   const [shareSaid, setShareSaid] = useState('')
@@ -555,7 +555,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
               anywhere on a desktop. */}
           <SheetItem
             label="New page"
-            icon="new-page"
             state="⌘⇧N"
             onClick={() => {
               setMenu(false)
@@ -569,8 +568,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           <div className="sheet-rule" />
           {canShare() ? (
             <SheetItem
-              named
-              icon="share"
               label={shareWhole?.files.length ? `Share with ${countLabel(shareWhole.files.length, 'picture')}` : 'Share'}
               state={shareSaid || undefined}
               onClick={() => {
@@ -584,8 +581,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           ) : null}
           {canShare() && shareSome ? (
             <SheetItem
-              named
-              icon="share"
               label="Share selection"
               onClick={() => {
                 void share(shareSome).then((result) => {
@@ -596,8 +591,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
             />
           ) : null}
           <SheetItem
-            named
-            icon="search"
             label="Find in page"
             state="⌘F"
             onClick={() => {
@@ -606,8 +599,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
             }}
           />
           <SheetItem
-            named
-            icon="copy"
             label={shareSome ? 'Copy selection as text' : 'Copy text'}
             state={shareSaid === 'Copied' ? 'Copied' : undefined}
             onClick={() => {
@@ -621,7 +612,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           <div className="sheet-label">Page</div>
           <SheetItem
             label="Ask Siena about this page"
-            icon="from-siena"
             state="review before applying"
             onClick={() => {
               setMenu(false)
@@ -641,7 +631,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           ))}
           <SheetItem
             label={page.pinned ? 'Unpin' : 'Pin'}
-            icon="pin"
             state={page.pinned ? 'pinned' : undefined}
             onClick={() => {
               void setPinned(page.id, !page.pinned)
@@ -661,7 +650,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           {!follows ? (
             <SheetItem
               label="Follow defaults"
-              icon="restore"
               onClick={() => {
                 void clearOverrides(page.id)
                 setPage((current) =>
@@ -693,7 +681,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
               </p>
               <SheetItem
                 label={gathering ? 'Gathering review' : 'Gather a fresh copy'}
-                icon="refresh"
                 state={reviewProblem || page.entryDate || undefined}
                 onClick={() => void recollect()}
               />
@@ -703,7 +690,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
                   unavailable. */}
               <SheetItem
                 label={writing ? 'Writing it up' : 'Write it up'}
-                icon="edit"
                 state={
                   wroteUp ??
                   (!hasModelKey()
@@ -738,7 +724,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           <div className="sheet-rule" />
           <SheetItem
             label="Export as markdown"
-            icon="download"
             onClick={() => {
               void exportPage({ ...page, body })
               setMenu(false)
@@ -746,7 +731,6 @@ export function PageScreen({ id, workshop = false }: { id: string; workshop?: bo
           />
           <SheetItem
             label="Delete page"
-            icon="trash"
             danger
             onClick={() => {
               setMenu(false)
