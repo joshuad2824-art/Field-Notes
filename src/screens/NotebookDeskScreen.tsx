@@ -93,7 +93,18 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
   const laterCount = laterDays.reduce((sum, day) => sum + day.events.length, 0)
   const selected =
     filter === 'all' ? sections.active : filter === 'due' ? sections.due : sections.upcoming
-  const featured = sections.briefs[0]
+  // Local calendar dates, not UTC dates, match the owner's dashboard day.
+  const briefDays = new Map<string, typeof sections.briefs>()
+  for (const item of sections.briefs) {
+    const day = isoDay(item.created)
+    const group = briefDays.get(day)
+    if (group) group.push(item)
+    else briefDays.set(day, [item])
+  }
+  const [openBriefDay, setOpenBriefDay] = useState<string | null>(today)
+  useEffect(() => setOpenBriefDay(today), [today, notebook])
+  const dayLabel = (day: string) => day === today ? 'Today' : day === shiftDate(today, -1) ? 'Yesterday' : readableDay(day)
+
   return (
     <div className={`app fn-app notebook-desk-app${work ? ' st-john-desk' : ''}`}>
       <main className="notebook-desk scroll">
@@ -298,21 +309,32 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                         <h2 id="work-brief-heading">From Siena</h2>
                       </div>
                     </RouteLink>
-                    {featured ? (
-                      <>
-                        <p className="work-brief-date">
-                          Saved {shortStamp(featured.created)} ·{' '}
-                          {featured.seenAt ? 'Seen' : 'Unread'}
-                        </p>
-                        <SienaItemCard item={featured} paper journal />
-                      </>
+                    {briefDays.size ? (
+                      <div className="work-brief-days">
+                        {[...briefDays.entries()].map(([day, group]) => (
+                          <section className="work-brief-day" key={day} data-day={day}>
+                            <button className="work-brief-day-toggle" type="button"
+                              aria-expanded={openBriefDay === day}
+                              aria-controls={`work-brief-day-${day}`}
+                              onClick={() => setOpenBriefDay(openBriefDay === day ? null : day)}>
+                              <span>{dayLabel(day)}</span><span className="work-brief-day-count" aria-label={`${group.length} messages`}>{group.length}</span>
+                            </button>
+                            <div id={`work-brief-day-${day}`} hidden={openBriefDay !== day}>
+                              {openBriefDay === day ? group.map((item, index) => (
+                                <div className={index ? 'work-active-message' : 'work-first-message'} key={item.id}>
+                                  <SienaItemCard item={item} paper journal={index === 0} column={index !== 0} />
+                                </div>
+                              )) : null}
+                            </div>
+                          </section>
+                        ))}
+                      </div>
                     ) : (
                       <p className="work-empty">
                         Work briefs will appear here when saved to this notebook. Older messages
                         can be filed from From Siena.
                       </p>
                     )}
-                    {sections.briefs.slice(1).map(item => <div className="work-active-message" key={item.id}><SienaItemCard item={item} paper column /></div>)}
                     <RouteLink className="work-archive-link" href={to.archive(notebook)}>Archive</RouteLink>
                   </section>
                   <section className="work-notes" aria-labelledby="work-notes-heading">
