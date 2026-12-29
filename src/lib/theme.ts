@@ -51,6 +51,26 @@ function mix(a: string, b: string, amount: number) {
       .join('')
   )
 }
+/* Dock glyphs use the actual chosen app hue, not the pale room text.
+   The cover palette is deliberately dark; lift only as far as a 3:1
+   glyph/surface contrast permits, keeping the hue recognizable. */
+export const DOCK_SURFACE = '#111111'
+function luminance(color: string) {
+  const rgb = [1, 3, 5].map(i => {
+    const v = parseInt(color.slice(i, i + 2), 16) / 255
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+  })
+  return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
+}
+export function dockAccent(color?: string) {
+  const base = coverColor(color)
+  const surface = luminance(DOCK_SURFACE)
+  for (let lift = 0; lift <= 100; lift++) {
+    const ink = mix(base, '#ffffff', lift / 100)
+    if ((luminance(ink) + .05) / (surface + .05) >= 3) return ink
+  }
+  return '#ffffff'
+}
 export function themeRamp(color?: string) {
   const wash = coverColor(color)
   return {
