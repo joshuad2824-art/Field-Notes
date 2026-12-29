@@ -14,6 +14,8 @@ import { useWorkCalendar, workEvents, type WorkStatus } from '../work-calendar/c
 import { scheduleDays } from '../work-calendar/schedule'
 import { to } from '../lib/router'
 import { setSettings } from '../lib/settings'
+import { needsResolution } from '../lib/siena-archive'
+import { resolveSienaDay } from '../lib/siena-items'
 
 const resources = [
   [
@@ -103,6 +105,23 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
   }
   const [openBriefDay, setOpenBriefDay] = useState<string | null>(today)
   useEffect(() => setOpenBriefDay(today), [today, notebook])
+  const [pendingResolve, setPendingResolve] = useState<{day:string; items:{id:string;updated:number}[]} | null>(null)
+  const [resolveBusy, setResolveBusy] = useState(false)
+  const [resolveError, setResolveError] = useState('')
+  useEffect(() => { setPendingResolve(null); setResolveError('') }, [openBriefDay, notebook])
+  async function confirmDay() {
+    if (!pendingResolve || resolveBusy) return
+    const pending = pendingResolve
+    setResolveBusy(true); setResolveError('')
+    try {
+      await resolveSienaDay(notebook, pending.day, pending.items)
+      setPendingResolve(null)
+      setOpenBriefDay(null)
+    } catch (error) {
+      setResolveError(error instanceof Error ? error.message : 'Could not resolve this day.')
+      setPendingResolve(null)
+    } finally { setResolveBusy(false) }
+  }
   const dayLabel = (day: string) => day === today ? 'Today' : day === shiftDate(today, -1) ? 'Yesterday' : readableDay(day)
 
   return (
@@ -316,10 +335,23 @@ export function NotebookDeskScreen({ notebook }: { notebook: string }) {
                             <button className="work-brief-day-toggle" type="button"
                               aria-expanded={openBriefDay === day}
                               aria-controls={`work-brief-day-${day}`}
-                              onClick={() => setOpenBriefDay(openBriefDay === day ? null : day)}>
+                              disabled={resolveBusy} onClick={() => setOpenBriefDay(openBriefDay === day ? null : day)}>
                               <span>{dayLabel(day)}</span><span className="work-brief-day-count" aria-label={`${group.length} messages`}>{group.length}</span>
                             </button>
                             <div id={`work-brief-day-${day}`} hidden={openBriefDay !== day}>
+                              {openBriefDay === day && group.some(needsResolution) ? (
+                                <div className="work-brief-day-actions">
+                                  {pendingResolve?.day === day ? (
+                                    <><span role="status">Resolve {pendingResolve.items.length} messages from this day?</span>
+                                      <button type="button" disabled={resolveBusy} onClick={() => void confirmDay()}>Resolve</button>
+                                      <button type="button" disabled={resolveBusy} onClick={() => setPendingResolve(null)}>Cancel</button></>
+                                  ) : <button type="button" onClick={() => {
+                                    setResolveError('')
+                                    setPendingResolve({day,items:group.filter(needsResolution).map(({id,updated})=>({id,updated}))})
+                                  }}>Resolve day</button>}
+                                  {resolveError ? <p role="alert">{resolveError}</p> : null}
+                                </div>
+                              ) : null}
                               {openBriefDay === day ? group.map((item, index) => (
                                 <div className={index ? 'work-active-message' : 'work-first-message'} key={item.id}>
                                   <SienaItemCard item={item} paper journal={index === 0} column={index !== 0} />
