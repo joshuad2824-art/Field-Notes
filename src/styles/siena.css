@@ -70,6 +70,11 @@
 }
 .redesign-application .work-brief-day-count { flex-shrink:0; opacity:.7; font:500 12px/1.4 var(--font-ui); }
 .redesign-application .work-brief-day-toggle[aria-expanded=true] { color:inherit; }
+.redesign-application .work-brief-day-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 14px; font:12px/1.4 var(--font-ui); }
+.redesign-application .work-brief-day-actions button { background:transparent; border:1px solid currentColor; border-radius:999px; padding:7px 12px; min-height:36px; color:inherit; font:600 12px var(--font-ui); }
+.redesign-application .work-brief-day-actions span { flex-basis:100%; }
+.redesign-application .work-brief-day-actions [role=alert] { flex-basis:100%; margin:0; }
+
 .redesign-application .work-brief-day > div:not([hidden]) { min-width:0; padding:8px 0 18px; }
 .redesign-application .work-brief :is(.siena-item,.work-first-message,.work-active-message,.siena-prose,.plan-table-wrap) {
   min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere;
@@ -80,10 +85,12 @@
 @media (max-width:819px) {
   .redesign-application .notebook-desk { overflow-x:hidden; }
   .redesign-application .notebook-desk-wrap { width:100%; min-width:0; box-sizing:border-box; }
-  .redesign-application .notebook-desk .work-grid { grid-template-columns:minmax(0,1fr); min-width:0; }
+  .redesign-application .notebook-desk .work-grid { grid-template-columns:minmax(0,1fr); min-width:0; align-items:stretch; }
   .redesign-application .notebook-desk :is(.work-main,.work-middle,.work-side,.work-brief) {
     min-width:0; max-width:100%; grid-template-columns:minmax(0,1fr);
   }
+  /* Neither a closed brief nor the short resource links should shrink to their text width. */
+  .redesign-application .notebook-desk :is(.work-brief,.work-resources) { width:100%; align-self:stretch; box-sizing:border-box; }
 }
 /* Fixed sheets use the layout viewport, which native WebKit does not resize
    when the keyboard is visible. Anchor this one to #root's measured visible
