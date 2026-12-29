@@ -202,7 +202,7 @@ let r = await flips(async () => {
     await page.waitForTimeout(320)
   }
 })
-ok('wheel notches 320ms apart, down then back up: the pill leaves once and returns once', r.recede === 2, `${r.recede} flips (was 16 before the change)`)
+ok('wheel notches 320ms apart, down then back up: the pill remains visible', r.recede === 0, `${r.recede} flips (was 16 before the change)`)
 
 r = await flips(async () => {
   for (let i = 0; i < 60; i++) {
@@ -214,7 +214,7 @@ r = await flips(async () => {
     await page.waitForTimeout(16)
   }
 })
-ok('a continuous scroll down and back: once each way', r.recede === 2, `${r.recede} flips`)
+ok('a continuous scroll down and back: the pill remains visible', r.recede === 0, `${r.recede} flips`)
 
 r = await flips(async () => {
   for (let i = 0; i < 16; i++) {
@@ -223,7 +223,7 @@ r = await flips(async () => {
     await page.waitForTimeout(450)
   }
 })
-ok('a slow read with a jostled mouse: it leaves once, and comes back once when the reading stops', r.recede === 2, `${r.recede} flips (was 32 before the change)`)
+ok('a slow read with a jostled mouse: the pill remains visible', r.recede === 0, `${r.recede} flips (was 32 before the change)`)
 ok('and does not dim while the page is moving', r.dim === 0, `${r.dim} dims`)
 
 r = await flips(async () => {
@@ -232,7 +232,7 @@ r = await flips(async () => {
     await page.waitForTimeout(280)
   }
 })
-ok('a mouse left still for five seconds of slow scrolling: one flip, no dimming', r.recede <= 2 && r.dim === 0, `${r.recede} flips, ${r.dim} dims (was 40 before the change)`)
+ok('a mouse left still for five seconds of slow scrolling: no hiding or dimming', r.recede === 0 && r.dim === 0, `${r.recede} flips, ${r.dim} dims (was 40 before the change)`)
 
 /* The cause named in the comment, made on purpose: the editor's own scrollTop
    moved forward and nudged back, which is what CodeMirror does when a line it
@@ -257,7 +257,7 @@ r = await flips(async () => {
     }
   })
 })
-ok('forward 30, back 6, forty times, in the editor itself: it leaves once, and comes back once when the scrolling stops', r.recede === 2, `${r.recede} flips`)
+ok('forward 30, back 6, forty times, in the editor itself: the pill stays visible', r.recede === 0, `${r.recede} flips`)
 
 /* A pointer that is only trembling is not reaching for the pill; one that
    goes somewhere is. Typing recedes it without any scroll to bring it back. */
