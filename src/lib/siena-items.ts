@@ -1,6 +1,7 @@
 import { db, changed } from './db'
 import type { SienaItem } from './model'
-import { activeSienaItems } from './siena-archive'
+import { activeSienaItems, needsResolution } from './siena-archive'
+import { isoDay } from './format'
 
 const editAt = (item: SienaItem) => Math.max(Date.now(), item.updated + 1,
   (item.stateAt ?? 0) + 1, (item.completedAt ?? 0) + 1,
@@ -27,6 +28,28 @@ export async function setSienaDisposition(id: string, expectedUpdated: number, a
       if (action === 'release') delete next.retainedAt
     }
     await db.sienaItems.put(next)
+  })
+  changed()
+}
+
+/* Resolve a reviewed local-calendar group atomically. If a note arrives or
+   changes after the confirmation is shown, none of the group is modified. */
+export async function resolveSienaDay(notebook: string, day: string, expected: {id: string; updated: number}[]): Promise<void> {
+  if (!expected.length) return
+  await db.transaction('rw', db.sienaItems, async () => {
+    const current = (await db.sienaItems.where('notebook').equals(notebook).toArray())
+      .filter(item => isoDay(item.created) === day && needsResolution(item))
+    const versions = new Map(expected.map(item => [item.id, item.updated]))
+    if (versions.size !== expected.length || current.length !== expected.length ||
+        current.some(item => versions.get(item.id) !== item.updated)) {
+      throw new Error('This day changed. Review its latest messages before resolving.')
+    }
+    await db.sienaItems.bulkPut(current.map(item => {
+      const at = editAt(item)
+      const next = {...item, resolvedAt: at, updated: at, stateAt: at}
+      delete next.retainedAt
+      return next
+    }))
   })
   changed()
 }
