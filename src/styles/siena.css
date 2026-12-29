@@ -56,3 +56,58 @@
 .redesign-application .work-archive-link {display:inline-block;margin-top:18px;font:13px var(--font-ui);text-decoration:underline;text-underline-offset:3px;color:inherit}
 .redesign-application .work-active-message {margin-top:24px;padding-top:24px;border-top:1px solid #142a2b33}
 .redesign-application .siena-prose {max-width:72ch}
+
+
+/* Daily briefs: only one local-calendar day is open; no new disposition or
+   storage behavior. Keep existing paper/ink and the original message content. */
+.redesign-application .work-brief-days { min-width:0; max-width:100%; }
+.redesign-application .work-brief-day { min-width:0; border-bottom:1px solid #142a2b26; }
+.redesign-application .work-brief-day-toggle {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; width:100%; min-height:44px; padding:9px 0; border:0;
+  background:none; color:inherit; text-align:left; cursor:pointer;
+  font:600 14px/1.4 var(--font-ui);
+}
+.redesign-application .work-brief-day-count { flex-shrink:0; opacity:.7; font:500 12px/1.4 var(--font-ui); }
+.redesign-application .work-brief-day-toggle[aria-expanded=true] { color:inherit; }
+.redesign-application .work-brief-day > div:not([hidden]) { min-width:0; padding:8px 0 18px; }
+.redesign-application .work-brief :is(.siena-item,.work-first-message,.work-active-message,.siena-prose,.plan-table-wrap) {
+  min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere;
+}
+.redesign-application .work-brief .siena-prose .plan-table-wrap { display:block; overflow-x:auto; width:100%; }
+.redesign-application .work-brief .siena-prose pre { display:block; max-width:100%; box-sizing:border-box; }
+.redesign-application .work-brief :is(h3,h4,a,code) { overflow-wrap:anywhere; }
+@media (max-width:819px) {
+  .redesign-application .notebook-desk { overflow-x:hidden; }
+  .redesign-application .notebook-desk-wrap { width:100%; min-width:0; box-sizing:border-box; }
+  .redesign-application .notebook-desk .work-grid { grid-template-columns:minmax(0,1fr); min-width:0; }
+  .redesign-application .notebook-desk :is(.work-main,.work-middle,.work-side,.work-brief) {
+    min-width:0; max-width:100%; grid-template-columns:minmax(0,1fr);
+  }
+}
+/* Fixed sheets use the layout viewport, which native WebKit does not resize
+   when the keyboard is visible. Anchor this one to #root's measured visible
+   height instead. The textarea is its own scroll surface, never a tall child
+   hidden beneath the keyboard. Other sheets remain unchanged. */
+.redesign-application.keyboard-open .scrim:has(.quick-note-dialog) {
+  position:absolute; inset:0; height:100%; max-height:100%;
+  align-items:flex-end; box-sizing:border-box;
+}
+.redesign-application.keyboard-open .scrim .sheet:has(.quick-note-dialog) {
+  height:calc(100% - var(--safe-top, 0px) - 8px);
+  max-height:calc(100% - var(--safe-top, 0px) - 8px);
+  min-height:0; display:flex; flex-direction:column; overflow:hidden; box-sizing:border-box;
+}
+.redesign-application.keyboard-open .sheet .quick-note-dialog {
+  flex:1 1 0; min-height:0; display:flex; flex-direction:column; box-sizing:border-box;
+}
+.redesign-application.keyboard-open .quick-note-dialog :is(header,.quick-note-picker) { flex:none; }
+.redesign-application .quick-note-dialog textarea {
+  box-sizing:border-box; min-width:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; touch-action:pan-y; white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.redesign-application.keyboard-open .quick-note-dialog textarea { flex:1 1 0; min-height:0; height:auto; resize:none; }
+.redesign-application.keyboard-open .quick-note-dialog .quick-note-choices { max-height:min(310px, max(60px, calc(var(--app-height, 100dvh) - 150px))); }
+.short-keyboard .redesign-application.keyboard-open .quick-note-dialog { padding:8px 16px; }
+.short-keyboard .redesign-application.keyboard-open .quick-note-dialog textarea { padding:8px 0; }
+.short-keyboard .redesign-application.keyboard-open .quick-note-picker { margin-top:4px; }
