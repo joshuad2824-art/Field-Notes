@@ -70,6 +70,10 @@ try {
   await p.screenshot({path:`work/2026-10-19-siena-archive/${width}-archive.png`,fullPage:true})
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await p.goto(BASE+'/n/d97288df-10bc-451f-8903-82d4e0c74873/desk')
+  await p.locator('.work-brief-day-toggle').first().waitFor()
+  if(!await p.getByRole('heading',{name:'Work brief',exact:true}).isVisible()) {
+    const older=p.locator('.work-brief-day-toggle[aria-expanded=false]').first(); await older.click()
+  }
   await p.getByRole('heading',{name:'Work brief',exact:true}).waitFor()
   assert.equal(await p.locator('.work-brief .siena-prose strong').count(),1)
   assert.equal(await p.locator('.work-earlier,.work-done').count(),0)
