@@ -442,7 +442,7 @@ try {
     }
 
     /* 7. Under a resting mouse the pill dims where it is (October 13, third
-          pass); it recedes only while scrolling down or typing. */
+          pass); it stays visible while scrolling, but recedes while typing. */
     await visit('/n/church')
     await page.waitForTimeout(3300)
     ok(await page.locator('.floating-nav.resting').count(), `${width}: dims after three still seconds`)
@@ -462,7 +462,7 @@ try {
       return document.querySelector('.floating-nav').classList.contains('receded')
     })
     if (scrolled !== 'no-scroll') {
-      ok(scrolled, `${width}: recedes while scrolling down`)
+      ok(!scrolled, `${width}: remains visible while scrolling down`)
       await page.waitForFunction(() => !document.querySelector('.floating-nav.receded'))
       checks++
     }
