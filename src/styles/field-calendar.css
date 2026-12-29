@@ -139,16 +139,18 @@
 }
 .redesign-application .dock-navigation :is(.dock-rooms,.dock-context) > [aria-current=page],
 .redesign-application .dock-navigation .dock-calendar-active {
-  color: #152524; background: var(--dock-ink);
+  color: var(--dock-surface); background: var(--dock-ink);
 }
 .redesign-application .dock-navigation :is(.dock-rooms,.dock-context) > :focus-visible {
   outline: 2px solid var(--th-soft); outline-offset: 2px;
 }
 .redesign-application .floating-nav.steady.compact.dock-navigation > .pill-add {
   display: grid; place-items: center; border-radius: 50%; padding: 0;
+  color: var(--dock-ink); background: var(--dock-surface);
   box-shadow: 0 3px 14px #0004;
 }
 .redesign-application .dock-navigation .fn-icon { width: 20px; height: 20px; }
+.redesign-application .dock-navigation .pill-add .fn-icon[data-icon=add] { stroke-width: 2.6; }
 .nav-menu-scrim.dock-calendar-scrim { z-index: 54; background: transparent; }
 .redesign-application .dock-calendar-views {
   position: absolute; z-index: 56; bottom: calc(max(16px, var(--safe-bottom)) + 60px);

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { useMediaQuery } from '../lib/media'
 import { firstNotebookId, notebookOf, isWorkshopNotebook } from '../lib/notebooks'
 import { setSettings, useSettings } from '../lib/settings'
@@ -11,7 +11,7 @@ import { isoDay } from '../lib/format'
 import { JOURNAL_NOTEBOOK } from '../lib/model'
 import { useLive } from '../lib/useLive'
 import { closeTop, useDismiss } from '../lib/dismiss'
-import { applyTheme, coverColor, APP_CANVAS } from '../lib/theme'
+import { applyTheme, coverColor, dockAccent, DOCK_SURFACE, APP_CANVAS } from '../lib/theme'
 import { EventCard } from './EventCard'
 import { closeEventCard } from '../lib/event-card'
 import { AskSiena } from './AskSiena'
@@ -24,7 +24,7 @@ import { RouteLink } from './DeskHeader'
 import { setEdgeColor } from '../lib/themecolor'
 import { SyncMark } from './SyncMark'
 import { useKeyboardOpen } from '../lib/viewport'
-import { AFTER_SCROLL_MS, HOLD_MS, REACH_PX, SETTLE_MS, travel, type Travel } from '../lib/pill-scroll'
+import { AFTER_SCROLL_MS, REACH_PX } from '../lib/pill-scroll'
 import { ColorTray } from './ColorTray'
 
 /* What a screen can ask of the frame: the back rooms and the quick note live
@@ -232,18 +232,9 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     }
   })()
 
-  /* The pill recedes when nothing is reaching for it: while scrolling down
-     and while typing. Under a mouse at rest it no longer leaves — after three
-     still seconds it dims where it is, and any movement brings it back to
-     full (October 13, third pass: on a desk a pill that vanished while you
-     read and returned at every twitch read as flicker). It returns from a
-     recede on scroll up, at the end of a scroll, on the mouse reaching for
-     it, or a tap on the bar.
-
-     October 14: "scroll up" and "down" are runs, not nudges, and a verdict
-     holds for half a second before a scroll may reverse it. The rules are in
-     lib/pill-scroll.ts, where the reasons are. What is left here is only the
-     wiring: which events count, and what counts as quiet. */
+  /* Reading never hides the navigation. Keep the original quiet desktop
+     dim and typing-only recede; the software keyboard already suppresses the
+     dock so an editor can use the full visible height. */
   const held = chooser || expanded || calendarMenu || !!shelf
   const heldRef = useRef(held)
   heldRef.current = held
@@ -252,8 +243,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
   useEffect(() => {
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     let idle = 0,
-      settle = 0,
-      turned = -Infinity, // when a scroll last changed the pill
+      typed = -Infinity, // last caret-producing keystroke
       scrolled = -Infinity, // when anything last scrolled
       reach: { x: number; y: number } | null = null
     const put = (value: boolean) => {
@@ -276,28 +266,13 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
       setResting(false)
       arm()
     }
-    const travels = new WeakMap<EventTarget, Travel>()
     const scroll = (e: Event) => {
       const el = (e.target === document ? document.scrollingElement : e.target) as Element | null
       if (!el || !('scrollTop' in el)) return
-      const now = performance.now()
-      scrolled = now
-      /* Held between the ends: a spring past either is not the reader going up. */
-      const top = Math.max(0, Math.min(el.scrollTop, el.scrollHeight - el.clientHeight))
-      const { next, verdict } = travel(travels.get(el), top)
-      travels.set(el, next)
-      /* Reading is not resting: the dim waits for the scrolling to stop too. */
-      arm()
-      if (verdict && now - turned >= HOLD_MS) {
-        const wanted = verdict === 'down'
-        if (wanted !== recededRef.current && (!wanted || !heldRef.current)) {
-          turned = now
-          if (wanted) recede()
-          else show()
-        }
-      }
-      clearTimeout(settle)
-      settle = window.setTimeout(show, SETTLE_MS)
+      scrolled = performance.now()
+      // Caret movement while typing is not a navigation gesture.
+      if (scrolled - typed < AFTER_SCROLL_MS) { arm(); return }
+      show()
     }
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return
@@ -316,7 +291,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
       if ((e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') && editable(e.target as Element)) {
         /* Whatever the page scrolls to keep the caret in view is the typing
            moving it, and must not bring the pill back mid-sentence. */
-        clearTimeout(settle)
+        typed = performance.now()
         recede()
       }
     }
@@ -326,7 +301,6 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
     arm()
     return () => {
       clearTimeout(idle)
-      clearTimeout(settle)
       window.removeEventListener('scroll', scroll, true)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('keydown', type, true)
@@ -528,6 +502,7 @@ export function ApprovedFrame({ notebook, children }: { notebook: string; childr
             <nav
               ref={navRef}
               className={`floating-nav steady${receded ? ' receded' : ''}${resting ? ' resting' : ''}${quick ? ' above-quick' : ''} compact dock-navigation${expanded ? ' expanded' : ''}`}
+              style={{ '--dock-ink': dockAccent(settings.calendarColor || activeBook?.color), '--dock-surface': DOCK_SURFACE } as CSSProperties}
               aria-label="Primary navigation"
               onFocus={() => {
                 setReceded(false)
