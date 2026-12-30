@@ -45,7 +45,7 @@ try {
     assert.equal(await bg(p.locator('.notebook-desk')),'rgb(0, 0, 0)')
     for(const selector of ['.work-actions','.work-schedule','.work-resources'])
       assert.equal(await bg(p.locator(selector)),'rgb(0, 0, 0)')
-    assert.match(await p.locator('#work-resources-heading').evaluate(el=>getComputedStyle(el).fontFamily),process.env.FONT_MODE === 'original' ? /^TimberInkSerif/ : process.env.FONT_MODE ? /Playfair Display/ : /^StudySerif/)
+    assert.match(await p.locator('#work-resources-heading').evaluate(el=>getComputedStyle(el).fontFamily),process.env.FONT_MODE === 'original' ? /^TimberInkDisplay/ : process.env.FONT_MODE ? /Playfair Display/ : /^StudySerif/)
     assert.notEqual(await bg(p.locator('.work-brief')),'rgb(0, 0, 0)')
     assert.ok((await link.boundingBox()).y<200)
     const allOpen=p.getByRole('button',{name:/All open/})

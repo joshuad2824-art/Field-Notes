@@ -6,6 +6,8 @@ export interface WorkWireEvent {
   startTime?: string
   endTime?: string
   allDay: boolean
+  /** Explicit match to the owner-selected work placeholder label. */
+  placeholder?: boolean
   location?: string
   note?: string
 }
@@ -45,11 +47,13 @@ export function validDate(v: unknown): v is string {
   return Number.isFinite(+d) && d.toISOString().slice(0, 10) === v
 }
 
+export const WORK_SOURCE_CALENDAR = 'joshua.davis5@ascension.org'
+
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
 export function decodeWork(value: unknown, range: WorkRange, timezone: string): WorkSnapshot {
   const row = object(value)
-  if (row.source_calendar !== 'joshua.davis5@ascension.org' || row.timezone !== 'America/Chicago' || !validDate(row.from_date) || !validDate(row.to_date)) invalid()
+  if (row.source_calendar !== WORK_SOURCE_CALENDAR || row.timezone !== 'America/Chicago' || !validDate(row.from_date) || !validDate(row.to_date)) invalid()
   if (timezone !== row.timezone) throw new Error('Work calendar uses America/Chicago time')
   const s = { events: row.events, ...row, fetchedAt: row.fetched_at, calendarName: 'CI · Josh Davis', stale: Date.now() - Date.parse(String(row.fetched_at)) > 26 * 3600000, skipped: 0, truncated: range.from < String(row.from_date) || range.to > String(row.to_date) }
   const fetchedAt = text(s.fetchedAt, 40, true)
@@ -66,6 +70,7 @@ export function decodeWork(value: unknown, range: WorkRange, timezone: string): 
       if (time !== undefined && (typeof time !== 'string' || !CLOCK.test(time))) invalid()
     }
     if (typeof e.allDay !== 'boolean') invalid()
+    if (e.placeholder !== undefined && typeof e.placeholder !== 'boolean') invalid()
     const id = text(e.id, 700, true)
     events.set(id, {
       id,
@@ -75,6 +80,7 @@ export function decodeWork(value: unknown, range: WorkRange, timezone: string): 
       ...(typeof e.startTime === 'string' ? { startTime: e.startTime } : {}),
       ...(typeof e.endTime === 'string' ? { endTime: e.endTime } : {}),
       allDay: e.allDay as boolean,
+      ...(typeof e.placeholder === 'boolean' ? { placeholder: e.placeholder } : {}),
       ...(e.location === undefined ? {} : { location: text(e.location, 400) }),
       ...(e.note === undefined ? {} : { note: text(e.note, 2500) }),
     })
@@ -90,4 +96,9 @@ export function decodeWork(value: unknown, range: WorkRange, timezone: string): 
     truncated: s.truncated === true,
     events: [...events.values()],
   }
+}
+
+/** Only positive, verified classifications are excluded. No title or recurrence heuristics. */
+export function visibleWorkEvents(events: readonly WorkWireEvent[], showPlaceholders = false): WorkWireEvent[] {
+  return events.filter((event) => showPlaceholders || event.placeholder !== true)
 }

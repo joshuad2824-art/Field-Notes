@@ -7,7 +7,7 @@ const env = {...process.env, BASE:base, FIELD_NOTES_TEST_ORIGIN:base, FONT_MODE:
 const tasks = [
   ['field-owner-font-matrix', {WIDTHS:'390,768,1440'}],
   ...[390,768,1440].map(width=>['field-release-controls',{WIDTH:String(width)}]),
-  ...['calendar-toggles','black-sheet','agenda-month','field-calendar-design','field-icon-notebooks','field-st-john-notebook','event-compose-preview'].map(name=>[name,{}]),
+  ...['calendar-toggles','black-sheet','agenda-month','field-calendar-design','field-icon-notebooks','field-st-john-notebook','event-compose-preview','work-calendar','work-placeholders','web-tablet-agenda','web-tablet-dock','web-tablet-input'].map(name=>[name,{}]),
 ]
 for(const [name, extra] of tasks){
   const r = spawnSync(process.execPath,[`tests/${name}.mjs`],{env:{...env,...extra},stdio:'inherit'})

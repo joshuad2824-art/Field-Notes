@@ -1,0 +1,122 @@
+/* Browser tablet refinement: keep compact and wide desktop geometry,
+   current typefaces, page content and state unchanged. Narrow split views fall
+   back to the existing compact layout. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application { background: #000; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar {
+    box-sizing: border-box; padding: 0 clamp(20px, 4vw, 44px) 22px;
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+    align-items: stretch; gap: 0;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-header {
+    padding: 18px 0 16px; min-height: 0; width: 100%;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=heat] .month-mobile {
+    width: 100%; max-width: 700px; margin-inline: auto; padding: 8px 0 20px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .heat-grid { row-gap: clamp(6px, 1vh, 12px); }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .heat-day { min-height: 52px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .heat-day span { font-size: 18px; width: 43px; height: 43px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .calendar-dots { margin-top: 14px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected {
+    width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; padding: 20px 0 24px;
+    overflow: visible; background: #000; border: 0; flex: none;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected .event-row {
+    min-height: 52px; font-size: 15px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-desktop { width: 100%; min-height: 0; max-height: none; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-cells { grid-auto-rows: minmax(76px, auto); }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-cell { min-height: 76px; padding: 5px 6px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-cell-head { margin: 0 0 2px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-cell-head > button { width: 44px; height: 44px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-event { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 2px 4px; margin-bottom: 4px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-event strong { font-size: 12px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-event small { display: block; font-size: 10px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .field-week { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  /* The dashboard calendar and daily schedule form a single editorial spread,
+     rather than stacking two large panes on a comfortable portrait tablet. */
+  .web-tablet-editorial.icon-study .redesign-application .board-screen { padding-inline: clamp(20px, 3.6vw, 40px); }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-day { height: auto; min-height: 0; max-height: none; overflow: visible; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-day .day-content { padding-top: 10px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-month { min-height: 360px; height: 360px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-month .cal-grid { grid-auto-rows: 44px; gap: 2px 0; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-month h2 { font-size: clamp(34px, 4.6vw, 45px); }
+  /* Notes are still colored cards, with actual black surrounding them. Reading
+     measure is deliberately bounded, not stretched to the edges. */
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body { padding-inline: clamp(20px, 3.4vw, 40px); }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body > div:not(.empty) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: stretch; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body .list-group { grid-column: 1/-1; margin-bottom: 0; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-row { width: 100%; margin: 0; min-height: 106px; }
+  .web-tablet-editorial.icon-study .redesign-application .desk:has(> .leaf) { padding: 14px 16px 0; --page-margin-x: clamp(24px, 4vw, 42px); }
+  .web-tablet-editorial.icon-study .redesign-application .leaf { --measure-max: 740px; }
+  .web-tablet-editorial.icon-study .redesign-application .st-john-desk .work-brief .siena-item { max-width: none; }
+  .web-tablet-editorial.icon-study .redesign-application .workshop-reference-plan .desk-thumbnail { aspect-ratio: 4 / 3; max-height: 270px; }
+  .web-tablet-editorial.icon-study .redesign-application .workshop-reference-plan .desk-thumbnail img { object-fit: contain; }
+  .web-tablet-editorial.icon-study .redesign-application .theology-grid :is(.theology-doctrine,.theology-devotional,.theology-prayer,.theology-reference) { min-height: 184px; }
+  .web-tablet-editorial.icon-study .redesign-application .theology-card { padding: 22px; }
+  .web-tablet-editorial.icon-study .redesign-application .theology-card h2 { margin-block: 8px 14px; }
+  .web-tablet-editorial.icon-study .redesign-application .sheet:has(.quick-note-dialog) { width: min(660px, calc(100vw - 48px)); height: min(740px, calc(100% - var(--safe-top) - 40px)); max-height: calc(100% - var(--safe-top) - 40px); display: flex; flex-direction: column; }
+  .web-tablet-editorial.icon-study .redesign-application .quick-note-dialog { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .web-tablet-editorial.icon-study .redesign-application .quick-note-dialog textarea { flex: 1; min-height: 0; height: auto; }
+}
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 700px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 18px; grid-template-areas: 'note date' 'wx wx' 'month day' 'siena rem' 'shelf shelf'; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-month > div { inset: 14px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-month .cal-day-n { width: 36px !important; height: 36px !important; }
+}
+@media (min-width: 1000px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month]) {
+    display: grid; grid-template-rows: auto minmax(0,1fr); grid-template-columns: minmax(0,2.1fr) minmax(260px,1fr); gap: 0 28px; overflow: hidden;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=heat] { grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr); }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month]) > .month-header { grid-column: 1/-1; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month]) > :is(.month-mobile,.month-desktop,.month-selected) { height: 100%; min-height: 0; overflow-y: auto; overflow-x: hidden; align-self: stretch; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=heat] .month-mobile { max-width: none; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .field-week { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .web-tablet-editorial.icon-study .redesign-application .workshop-reference-plans { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (min-width: 600px) and (max-height: 699px) {
+  .web-tablet-editorial.icon-study .redesign-application .sheet:has(.quick-note-dialog) { height: calc(100% - var(--safe-top) - 24px); max-height: calc(100% - var(--safe-top) - 24px); }
+}
+
+/* Review corrections: the reminder itself should use its whole column; and a
+   docked notebook must never be subdivided into two narrow strips. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-coming { display: flex; flex-direction: column; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body { container-type: inline-size; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body > div:not(.empty) { grid-template-columns: minmax(0,1fr); }
+  .web-tablet-editorial.icon-study .redesign-application .scrim:has(.quick-note-dialog) { align-items: center; }
+  .web-tablet-editorial.icon-study .redesign-application.keyboard-open .scrim:has(.quick-note-dialog) { align-items: flex-end; }
+}
+@container (min-width: 520px) {
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body > div:not(.empty) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .list-body .list-row:only-of-type { grid-column:1/-1; }
+}
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 700px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board { grid-template-columns: repeat(12,minmax(0,1fr)); grid-template-areas: 'note note note note note note date date date date date date' 'wx wx wx wx wx wx wx wx wx wx wx wx' 'month month month month month month month day day day day day' 'siena siena siena siena siena siena siena rem rem rem rem rem' 'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf'; }
+  .web-tablet-editorial.icon-study .redesign-application .workshop-reference-plans { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .web-tablet-editorial.icon-study .redesign-application .workshop-reference-plan .desk-thumbnail { max-height: 220px; }
+}
+@media (min-width: 1000px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .shell:has(.notebook-empty) > .listcol { flex: 1 1 60%; width: auto; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .shell:has(> .listcol) > .notebook-empty { flex: 1 1 34%; min-width: 0; }
+  .web-tablet-editorial.icon-study .redesign-application.route-notebook .shell:has(> .listcol) > .notebook-empty .empty-leaf { margin-inline: 14px; }
+}
+
+/* A six-week month needs the extra row. Keep the fifth/sixth-week distinction
+   intrinsic instead of clipping January or August under a 360pt card. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-month:has(.cal-grid > .cal-day:nth-child(36)) { height: 408px; min-height: 408px; }
+}
+
+/* A quiet day has no schedule content by design. Reclaim its blank column,
+   without adding a redundant empty-state card or changing any destinations. */
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 700px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board:has(> .board-day.is-quiet) { grid-template-areas: 'note note note note note note date date date date date date' 'wx wx wx wx wx wx wx wx wx wx wx wx' 'month month month month month month month month month month month month' 'siena siena siena siena siena siena siena rem rem rem rem rem' 'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf'; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-day.is-quiet { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board:has(> .board-day.is-quiet) { grid-template-areas: 'note note note date date date wx wx wx wx wx wx' 'month month month month month siena siena siena siena siena siena siena' 'month month month month month rem rem rem rem rem rem rem' 'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf'; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-day.is-quiet { display: none; }
+}

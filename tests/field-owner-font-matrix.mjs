@@ -7,10 +7,10 @@ const base=process.env.FIELD_NOTES_TEST_ORIGIN||'http://127.0.0.1:5220'
 const out='/tmp/fn-owner-font-matrix'
 mkdirSync(out,{recursive:true})
 const b=await chromium.launch()
-const psNames={["TimberInkScript"]:'TimberInkScript2-Italic',["TimberInkSerif"]:'TimberInkSerif-Regular'}
-const script='TimberInkScript', serif='TimberInkSerif'
+const psNames={["TimberInkScript"]:'TimberInkScript2-Italic',["TimberInkDisplay"]:'TimberInkSerif-Regular'}
+const script='TimberInkScript', serif='TimberInkDisplay'
 const roles={
- today:[['.board-date strong',script],['.board-date span',serif],['.quick-note-open strong',script],['.quick-note-open strong span',serif],['.board-month h2',script],['.board-month h2 .study-year',serif],['.board-theology h2',script],['.board-today-schedule h2',script]],
+ today:[['.board-date strong',script],['.board-date span',serif],['.quick-note-open strong',script],['.quick-note-open strong span',serif],['.board-month h2',script],['.board-month h2 .study-year',script],['.board-theology h2',script],['.board-today-schedule h2',script]],
  event:[['.event-detail h1',serif]],series:[['.event-detail h1',serif]],compose:[['.event-title-field input',serif]],'edit-event':[['.event-title-field input',serif]],
  'field-notebook':[['.list-title .notebook-switcher-label',script]],notebook:[['.list-title .notebook-switcher-label',script]],page:[['.tools-switcher .notebook-switcher-label',script],['.cm-content','ui']],
  work:[['.st-john-desk .notebook-switcher-label',script],['.work-schedule h2',serif],['.work-actions h2',serif],['.work-brief h2',serif],['.work-notes h2',serif],['.work-resources h2',serif]],
@@ -102,7 +102,7 @@ try{
     const root=p.locator('.field-calendar[data-lens="'+lens+'"]')
     await root.waitFor()
     await role('.field-calendar .month-toggle',script)
-    await role('.field-calendar .study-year',serif)
+    await role('.field-calendar .study-year',script)
     await role('.field-calendar .month-selected h2',script)
     await role(lens==='month'?'.month-cell-head button':lens==='heat'?'.heat-day span':'.field-week-date strong','ui')
     await shot('calendar-'+lens)
@@ -125,17 +125,18 @@ try{
   await role('.day-page-head .agenda-day-heading',script)
   await shot('single-day-agenda')
   await go('day','2027-09-17')
-  const docked=width>=700&&width<=819||width>=1000
+  const editorial=await p.locator('.agenda-layout').evaluate(el=>el.classList.contains('tablet-calendar-portrait')||el.classList.contains('tablet-calendar-landscape'))
+  const docked=await p.locator('.agenda-layout').evaluate(el=>el.classList.contains('is-docked'))
   if(!docked) await p.getByRole('button',{name:'Open the month',exact:true}).click()
   await p.locator('.month-panel.is-open').waitFor()
-  await role(docked?'.month-panel-name':'.month-panel-head h2',script)
-  await role('.month-panel.is-open .study-year',serif)
+  await role(docked&&!editorial?'.month-panel-name':'.month-panel-head h2',script)
+  await role('.month-panel.is-open .study-year',script)
   await role('.month-panel.is-open .heat-day span','ui')
-  if(docked){
+  if(docked&&!editorial){
     await p.getByRole('button',{name:'Next year',exact:true}).click()
     await p.getByRole('group',{name:'Months of 2028'}).getByRole('button',{name:'Feb',exact:true}).click()
     await p.locator('.month-panel-name').getByText('February',{exact:true}).waitFor()
-    await role('.month-panel.is-open .study-year',serif)
+    await role('.month-panel.is-open .study-year',script)
   }
   await shot('day-month-panel')
   console.log('AGENDA',width,docked?'docked month and year traversal':'drawer')

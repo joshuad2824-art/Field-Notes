@@ -18,6 +18,8 @@ import { DayPage } from '../components/DayPage'
 import { selectCalendarDate } from '../lib/calendar-view'
 import { useDismiss } from '../lib/dismiss'
 import { useMediaQuery } from '../lib/media'
+import { TABLET_AGENDA } from '../lib/tablet-editorial'
+import { Icon } from '../components/Icon'
 import { liveEvents } from '../lib/events'
 import { allSienaItems } from '../lib/siena-items'
 /* How far back the timeline reaches when it opens, before any scrolling. More
@@ -161,8 +163,16 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
     setDetail(true)
     selectCalendarDate(day)
   }
-  const phone = useMediaQuery('(max-width: 819px)'),
-    docked = useMediaQuery(MONTH_DOCKED)
+  const compact = useMediaQuery('(max-width: 819px)')
+  const desktopDock = useMediaQuery(MONTH_DOCKED)
+  const tabletEditorial = useMediaQuery(TABLET_AGENDA)
+  const portraitOrientation = useMediaQuery('(orientation: portrait)')
+  const tabletPortrait = tabletEditorial && portraitOrientation
+  const phone = tabletEditorial ? tabletPortrait : compact
+  const docked = tabletEditorial ? tabletPortrait : desktopDock
+  useLayoutEffect(() => {
+    if (tabletEditorial) sheet.current?.scrollTo({ top: 0 })
+  }, [selected, tabletEditorial])
   useDismiss(detail && phone, () => setDetail(false))
   const daySwipe = useRef<{ x: number; y: number; t: number } | null>(null)
   const stepDay = (by: number) => {
@@ -172,14 +182,15 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
   }
   return (
     <div className="app agenda-app">
-      <main className={`agenda-layout${monthOpen && !docked ? ' month-open' : ''}${docked ? ' is-docked' : ''}`}>
+      <main className={`agenda-layout${monthOpen && !docked ? ' month-open' : ''}${docked ? ' is-docked' : ''}${tabletEditorial ? tabletPortrait ? ' tablet-calendar-portrait' : ' tablet-calendar-landscape' : ''}`}>
         <MonthPanel
           docked={docked}
+          editorial={tabletEditorial}
           open={monthOpen}
           around={focusDay}
           selectedDay={selected}
           onClose={() => setMonthOpen(false)}
-          onGo={goTo}
+          onGo={(day) => { if (tabletPortrait) setDetail(false); goTo(day) }}
           onOpen={(day) => {
             goTo(day)
             choose(day)
@@ -321,6 +332,11 @@ export function DayScreen({ iso }: { iso: string; notebook: string }) {
               stepDay(dx < 0 ? 1 : -1)
           }}
         >
+          {tabletPortrait && detail && (
+            <button className="tablet-detail-close" aria-label="Close day detail" title="Close day detail" onClick={() => setDetail(false)}>
+              <Icon name="close" />
+            </button>
+          )}
           <DayPage
             key={selected}
             day={selected}
