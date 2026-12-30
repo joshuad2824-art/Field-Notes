@@ -1,0 +1,186 @@
+/* Browser tablet editorial layout. Preserve compact phone and
+   narrow Split View, user-owned typography, route semantics and editor. */
+@media (min-width: 700px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen {
+    padding: calc(16px + var(--safe-top)) clamp(24px, 3vw, 44px) 24px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-header {
+    min-height: 44px;
+    margin-bottom: 12px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-header h1 {
+    max-width: 168px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board {
+    gap: 16px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > :is(.board-weather-tile,.board-date) {
+    height: 78px;
+    min-height: 78px;
+    padding: 8px 12px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-date strong { font-size: 42px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-date span { font-size: 22px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-weather-card {
+    min-height: 88px;
+    height: auto;
+    padding: 8px 12px;
+  }
+  /* On the dashboard, the text is the empty state; preserve the mascot in
+     other rooms. This is a visual candidate, not a deletion of the artwork. */
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-caught-up .empty-puffin { display: none; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-caught-up { min-height: 0; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-day .day-content {
+    padding: 12px 10px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-day .board-today-schedule .event-row {
+    min-height: 48px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected .event-row {
+    min-height: 52px;
+    font: 400 16px/1.35 var(--font-ui);
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected .event-row-title { font-size: 16px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected :is(.event-row-place,.event-row-time) { font-size: 13px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected h2 { margin-bottom: 12px; }
+  .web-tablet-editorial.icon-study .redesign-application .agenda-layout .agenda-day .event-row-title { font-size: 16px; }
+  .web-tablet-editorial.icon-study .redesign-application .agenda-layout .agenda-day :is(.event-row-place,.event-row-time) { font-size: 13px; }
+  .web-tablet-editorial.icon-study .redesign-application .agenda-layout .agenda-day.is-empty { min-height: 74px; }
+}
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 700px) {
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board {
+    grid-template-areas: 'note note note note note note date date date date date date'
+                         'wx wx wx wx wx wx wx wx wx wx wx wx'
+                         'month month month month month month month day day day day day'
+                         'siena siena siena siena siena siena rem rem rem rem rem rem'
+                         'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf';
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-weather-card {
+    min-height: 90px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=heat] .month-mobile {
+    max-width: 620px;
+    padding-bottom: 8px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .heat-grid { row-gap: 4px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-selected { padding-top: 12px; }
+}
+@media (min-width: 1000px) and (min-height: 500px) {
+  /* Landscape dossier: first band for capture/date/weather; a month, a daily
+     column, and a correspondence/reminder column share the first viewport.
+     Longer lists remain scrollable; don't clip or force equal card heights. */
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board {
+    grid-template-columns: repeat(12,minmax(0,1fr));
+    grid-template-areas: 'note note note date date date wx wx wx wx wx wx'
+                         'month month month month month day day day day siena siena siena'
+                         'month month month month month day day day day rem rem rem'
+                         'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf';
+    gap: 14px 18px;
+    align-items: start;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board:has(> .board-day.is-quiet) {
+    grid-template-areas: 'note note note date date date wx wx wx wx wx wx'
+                         'month month month month month siena siena siena siena rem rem rem'
+                         'shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf shelf';
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-day.is-quiet { display: none; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > .board-weather-card {
+    min-height: 104px;
+    height: 104px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .today-board > :is(.board-siena,.board-coming) {
+    padding: 8px 2px;
+    max-height: none;
+    overflow: visible;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-message h3 { font-size: 19px; }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-message p { font-size: 14px; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month]) {
+    grid-template-columns: minmax(0,1.85fr) minmax(300px,1fr);
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-event strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar .month-event small { font-size: 11px; }
+}
+
+@media (min-width: 1000px) and (min-height: 500px) {
+  /* A week reads as an open planner spread: keep the seven days together,
+     with the selected day's detailed agenda on the right. */
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=week] {
+    display: grid;
+    grid-template-columns: minmax(0,1.85fr) minmax(300px,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    gap: 0 28px;
+    overflow: hidden;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=week] > .month-header { grid-column: 1/-1; }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=week] > .field-week {
+    align-content: start;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: 16px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar[data-lens=week] > .month-selected {
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    padding-bottom: 16px;
+  }
+}
+
+/* A floating dock belongs on top of the page, not in a separate black band.
+   Leave the clearance inside each scroller, so its last item can still be
+   brought fully above the pills. Keep native page-editing/keyboard geometry. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application:has(> .floating-nav.dock-navigation):not(.keyboard-open) > .approved-content {
+    height: 100%;
+    --pill-lane: calc(60px + max(20px, var(--safe-bottom)) + 16px);
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen {
+    padding-bottom: var(--pill-lane);
+    scroll-padding-bottom: var(--pill-lane);
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar {
+    padding-bottom: var(--pill-lane);
+    scroll-padding-bottom: var(--pill-lane);
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-links > .board-shelf {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 16px 0 12px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-screen .board-shelf .board-books > a {
+    border-radius: 6px;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .board-shelf .board-tile-label h2 {
+    color: var(--study-accent);
+  }
+}
+/* Landscape calendar columns are their own scroll containers: allow their
+   contents to pass behind the dock, with safe padding at the end. */
+@media (min-width: 1000px) and (min-height: 500px) {
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month],[data-lens=week]) {
+    padding-bottom: 0;
+  }
+  .web-tablet-editorial.icon-study .redesign-application .field-calendar:is([data-lens=heat],[data-lens=month],[data-lens=week]) > :is(.month-mobile,.month-desktop,.month-selected,.field-week) {
+    padding-bottom: var(--pill-lane);
+    scroll-padding-bottom: var(--pill-lane);
+  }
+}
+
+/* Also on a wide desktop, the notebook shelf rests on the dashboard itself. */
+.icon-study .redesign-application .board-screen .board-links > .board-shelf {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.editorial-mouse-step { display: none; }
+@media (pointer: fine) {
+  .editorial-mouse-step { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+  .editorial-mouse-step button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--study-ink); background: var(--tp-tile); border: 0; border-radius: 50%; }
+  .editorial-mouse-step button .fn-icon { width: 20px; height: 20px; }
+  .editorial-mouse-step button:focus-visible { outline: 1px solid var(--th-soft); outline-offset: 2px; }
+}

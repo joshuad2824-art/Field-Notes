@@ -1,3 +1,4 @@
+import { setShowWorkPlaceholders, useShowWorkPlaceholders } from '../work-calendar/visibility'
 import { SOURCE_ORDER, SOURCES, setCalendarShown, useHiddenCalendars } from '../lib/calendar-sources'
 
 /* Settings → Calendar: each calendar the app reads, on or off. Off takes it
@@ -6,6 +7,7 @@ import { SOURCE_ORDER, SOURCES, setCalendarShown, useHiddenCalendars } from '../
    ring while it isn't, as the month's calendar dots draw a pick. */
 export function CalendarToggles() {
   const hidden = useHiddenCalendars()
+  const showPlaceholders = useShowWorkPlaceholders()
   return (
     <div className="calendar-shown">
       <h2 id="calendar-shown-title">Calendars</h2>
@@ -28,7 +30,20 @@ export function CalendarToggles() {
             </button>
           )
         })}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showPlaceholders}
+          className="calendar-shown-row"
+          style={{ ['--dot' as string]: SOURCES.work.color }}
+          onClick={() => setShowWorkPlaceholders(!showPlaceholders)}
+        >
+          <span className="calendar-shown-dot" aria-hidden="true" />
+          <span className="calendar-shown-name">Work placeholders</span>
+          <span className="calendar-shown-switch" aria-hidden="true" />
+        </button>
       </div>
+      <p className="davis-status">Show work events marked as placeholders in the source calendar. This only changes Field Notes.</p>
     </div>
   )
 }

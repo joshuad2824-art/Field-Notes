@@ -15,11 +15,13 @@ import { loadNotebooks } from './lib/notebooks'
 import { fileLeftoverQuickNote } from './lib/quick-note'
 import { resetEdgeColor } from './lib/themecolor'
 import { trackViewport } from './lib/viewport'
+import { trackTabletEditorial } from './lib/tablet-editorial'
 import { startSync } from './sync/engine'
 import { startWeather } from './weather/store'
 
 document.documentElement.classList.add('icon-study', 'original-companion', 'study08-lettering')
 trackViewport()
+trackTabletEditorial()
 
 /* The colour in index.html is there for whatever the system reads before any
    of this runs — on iOS, the strip it keeps below the app in portrait, which
@@ -76,6 +78,7 @@ import './styles/theology-reference.css'
 
 /* November 2026 daily-use pass. Last, so it is read after everything it
    adjusts. */
+import './styles/web-tablet.css'
 import './styles/daily.css'
 
 /* December 2026: the calendar after Timepage — one colour, wide headings, the
@@ -89,3 +92,7 @@ import './styles/black-sheet.css'
 
 import './styles/field-calendar.css'
 import './styles/field-icon-design.css'
+
+import './styles/web-tablet-refinement.css'
+import './styles/web-tablet-editorial.css'
+import './styles/web-tablet-agenda.css'

@@ -3,7 +3,8 @@ import { shiftDate } from '../lib/event-recurrence'
 import { isoDay } from '../lib/format'
 import type { FieldEvent } from '../lib/model'
 import { getVault, useVault } from '../sync/vault'
-import { decodeWork, type WorkSnapshot } from './wire'
+import { decodeWork, visibleWorkEvents, type WorkSnapshot } from './wire'
+import { useShowWorkPlaceholders } from './visibility'
 
 /* Work Calendar, shown beside Field Notes' own events and never merged into
    them. The events come from a vault-protected scheduled Google Calendar snapshot. Read only, in memory, and keyed to the paired vault:
@@ -23,6 +24,7 @@ export type WorkStatus =
 export interface WorkState {
   status: WorkStatus
   snapshot?: WorkSnapshot
+  showPlaceholders?: boolean
 }
 
 export type WorkCalendarEvent = FieldEvent & { externalSource: 'work'; stale?: boolean }
@@ -202,7 +204,7 @@ export function workEvents(state: WorkState, from?: string, to?: string): WorkCa
   const snapshot = state.snapshot
   if (!snapshot) return []
   const stale = state.status !== 'ready' || snapshot.stale
-  return snapshot.events
+  return visibleWorkEvents(snapshot.events, state.showPlaceholders)
     .filter((e) => !from || !to || (e.date <= to && (e.endDate ?? e.date) >= from))
     .map((e) => ({
       id: `work:${e.id}`,
@@ -224,10 +226,11 @@ export function workEvents(state: WorkState, from?: string, to?: string): WorkCa
 export function useWorkCalendar(from?: string, to?: string): WorkState {
   const vault = useVault()
   const state = useSyncExternalStore(workCalendar.subscribe, workCalendar.getSnapshot)
+  const showPlaceholders = useShowWorkPlaceholders()
   useEffect(() => {
     if (from && to) void workCalendar.ensure(from, to)
   }, [from, to, vault?.id])
-  return state
+  return { ...state, showPlaceholders }
 }
 
 /* Once for the app: load around today, then keep it fresh while it's open. */

@@ -37,3 +37,42 @@ Local release check: launch a loopback-only dev server against unpaired fictiona
 browser contexts, then `BASE=http://127.0.0.1:5188 npm run check:web-parity`.
 Also inspect the actual compiled `dist` in a separate browser context, including
 its exact packaged font hashes and a synthetic quick-note save/reload.
+
+
+## December 30 browser candidate
+
+The approved mobile calendar refinement carries forward the existing shared
+design rules with one new typography detail: display-serif roles use the
+exact owner Script numerals, while serif letters, functional calendar/UI
+digits and editor content retain their roles. The original font binaries
+remain unchanged.
+
+The web app now adapts this design to touch tablets and smaller browser
+windows. A month and compact agenda share portrait, while landscape
+pairs the compact timeline with the selected day; the calendar chooser stays
+in the floating dock. Day rows use complete, readable title/time summaries
+with full details on selection. Mouse-only compact windows retain accessible
+month stepping and keyboard PageUp/PageDown/Home. Wide desktop keeps its
+established docked month, notebook context and pointer-first layout; the web
+agenda does not restore week numbers. The notebook shelf is not a background
+card, and tablet content scrolls under the floating dock.
+
+Calendar visibility uses the same reversible device-local preference as the
+native calendar. Explicit positive placeholder flags are hidden by default;
+the Settings > Calendars switch can restore them. Older unknown events stay
+visible. This is presentation only: no calendar records, sync schedule,
+network snapshot permissions or service configuration are changed.
+
+Native WidgetKit sharing, iOS status-bar/safe-area treatment and native app
+packaging are platform-specific and do not belong in the web bundle. The
+browser's existing notebook black sheet and existing PWA icon remain intact.
+
+Candidate tests: loopback dev server + `npm run check:web-parity`. This includes
+the wire/filter and all viewport fixtures, input and rotation, floating dock,
+and original desktop/phone checks. Build with `npm run build`, serve locally
+with `npm run preview -- --host 127.0.0.1 --port 5519`, then run
+`BASE=http://127.0.0.1:5519 node tests/web-dist-parity.mjs` for package font
+hashes, actual Script glyph rendering, local fictional Quick Note persistence
+and default filter preference. Service worker cache version is v63.
+Production publication must be verified separately against the merged Git
+revision and ready Netlify deploy, not inferred from this candidate.

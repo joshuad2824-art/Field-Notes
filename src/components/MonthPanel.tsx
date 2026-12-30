@@ -34,6 +34,7 @@ interface Props {
   /* Standing outside the calendar — the notebooks' left column on a desk
      (December 3). Neither view is the one on screen, so both are ways in. */
   away?: boolean
+  editorial?: boolean
 }
 
 /* The month beside the timeline — what Timepage shows when the timeline is
@@ -44,7 +45,7 @@ interface Props {
    Docked, it is Timepage's desk sidebar instead: the two views, the year, the
    twelve months, the shaded month and the calendar dots. A day is one tap
    there, because the day sheet already shows the day. */
-export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, docked = false, away = false }: Props) {
+export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, docked = false, away = false, editorial = false }: Props) {
   const [month, setMonth] = useState(around.slice(0, 7)),
     [picked, setPicked] = useState(isoDay())
   const { events, written } = useMonthEvents(month)
@@ -82,11 +83,22 @@ export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, d
   return (
     <aside
       ref={panel}
-      className={`month-panel${shown ? ' is-open' : ''}${docked ? ' is-docked' : ''}`}
+      className={`month-panel${shown ? ' is-open' : ''}${docked ? ' is-docked' : ''}${editorial ? ' is-editorial' : ''}`}
       aria-label="Month"
       tabIndex={-1}
       aria-hidden={!shown}
       inert={!shown || undefined}
+      aria-keyshortcuts={editorial ? 'PageUp PageDown Home' : undefined}
+      onKeyDown={(e) => {
+        if (!editorial || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if (e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home') {
+          e.preventDefault()
+          if (!e.repeat) {
+            if (e.key === 'Home') { setMonth(today.slice(0, 7)); onGo(today) }
+            else setMonth(stepMonth(month, e.key === 'PageDown' ? 1 : -1))
+          }
+        }
+      }}
       onTouchStart={(e) => {
         if (!docked) swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
       }}
@@ -99,7 +111,17 @@ export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, d
         if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) onClose()
       }}
     >
-      {docked ? (
+      {editorial ? (
+        <header className="month-panel-head">
+          <h2><StudyMonth name={parts.toLocaleDateString([], { month: 'long' })} year={year} /></h2>
+          {/* A compact browser can be mouse-only. Keep navigation reachable
+              without touch, not an extra year/month picker panel. */}
+          <div className="editorial-mouse-step" aria-label="Change month">
+            <button type="button" aria-label="Previous month" onClick={() => setMonth(stepMonth(month, -1))}><Icon name="back" /></button>
+            <button type="button" aria-label="Next month" onClick={() => setMonth(stepMonth(month, 1))}><Icon name="forward" /></button>
+          </div>
+        </header>
+      ) : docked ? (
         <>
           <nav className="month-panel-views" aria-label="Calendar view">
             <button
@@ -167,11 +189,11 @@ export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, d
         month={month}
         events={events}
         written={written}
-        selected={docked ? undefined : picked}
+        selected={editorial ? selectedDay : docked ? undefined : picked}
         onStep={(by) => setMonth(stepMonth(month, by))}
-        onPick={(iso) => (docked || iso === picked ? onGo(iso) : setPicked(iso))}
+        onPick={(iso) => (docked || editorial || iso === picked ? onGo(iso) : setPicked(iso))}
       />
-      {docked ? null : (
+      {docked || editorial ? null : (
         <section className="month-panel-day">
           <h3>
             <button onClick={() => (onOpen ?? onGo)(picked)} title="Open this day">
@@ -191,6 +213,11 @@ export function MonthPanel({ open, around, selectedDay, onClose, onGo, onOpen, d
         </section>
       )}
       <CalendarDots events={events} />
+      {editorial && (
+        <button className="month-panel-today" onClick={() => { setMonth(today.slice(0, 7)); onGo(today) }} aria-label="Go to today">
+          Today
+        </button>
+      )}
     </aside>
   )
 }
